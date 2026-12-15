@@ -47,8 +47,9 @@ window.BERTA_INHALTE = {
     // Bertas Bild (Original aus Michis Vorlage), vom Ordner «src» aus gesehen.
     schafBild: '../assets/berta.webp',
 
-    // Ordner mit den Projektbildern, vom Ordner «src» aus gesehen.
-    // Dateiname = Kurzname des Projekts, z. B. gianni.webp
+    // Ordner mit den Projektbildern (Teaserbilder der Website), vom Ordner
+    // «src» aus gesehen. Dateiname = «pfad» des Projekts, z. B. kauwerk.webp.
+    // Auf der Website selbst nimmt Berta das aktuelle Bild der Übersicht.
     bilderOrdner: '../assets/projekte/',
     bilderEndung: '.webp',
 

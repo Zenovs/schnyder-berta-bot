@@ -613,13 +613,13 @@
       if (!projekt) return null;
 
       var bildFeld = h('div', { class: 'projektbild', 'aria-hidden': 'true' }, [kuerzel(projekt.name)]);
-      var vonWebsite = function () {
-        holeWebsiteProjekte().then(function (ergebnis) {
-          var gleiches = ergebnis.liste.filter(function (p) { return p.pfad === projekt.pfad; })[0];
-          if (gleiches) ladeBild(bildFeld, gleiches.bild);
-        });
-      };
-      ladeBild(bildFeld, ein.bilderOrdner ? adresse(ein.bilderOrdner + id + (ein.bilderEndung || '.webp')) : '', vonWebsite);
+      // Sofort die Datei aus assets/projekte. Erreicht Berta die Website,
+      // ersetzt sie sie durch das aktuelle Teaserbild von dort.
+      zeigeProjektbild(bildFeld, projekt.pfad, '');
+      holeWebsiteProjekte().then(function (ergebnis) {
+        var gleiches = ergebnis.liste.filter(function (p) { return p.pfad === projekt.pfad; })[0];
+        if (gleiches && gleiches.bild) ladeBild(bildFeld, gleiches.bild);
+      });
 
       return h('article', { class: 'projekt' }, [
         bildFeld,
@@ -636,6 +636,13 @@
           onclick: function () { melde('projekt', auswahl()); }
         }, [txt.projektAnsehen + ' →']) : null
       ]);
+    }
+
+    // Projektbild: auf der Website das aktuelle Teaserbild der Übersicht,
+    // sonst die Datei aus assets/projekte (benannt nach dem Pfad des Projekts).
+    function zeigeProjektbild(feld, pfad, vonWebsite) {
+      var lokal = ein.bilderOrdner && pfad ? adresse(ein.bilderOrdner + pfad + (ein.bilderEndung || '.webp')) : '';
+      ladeBild(feld, vonWebsite, function () { ladeBild(feld, lokal); });
     }
 
     // Füllt das Feld unter dem Match mit weiteren Projekten von der Website
@@ -655,7 +662,7 @@
         funde.forEach(function (fund) {
           var projekt = fund.projekt;
           var kleinbild = h('span', { class: 'kleinbild', 'aria-hidden': 'true' }, [kuerzel(projekt.name)]);
-          ladeBild(kleinbild, projekt.bild);
+          zeigeProjektbild(kleinbild, projekt.pfad, projekt.bild);
           feld.appendChild(h('a', {
             class: 'zeile', href: projekt.adresse, target: '_blank', rel: 'noopener',
             onclick: function () {

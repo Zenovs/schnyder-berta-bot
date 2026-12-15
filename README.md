@@ -19,7 +19,7 @@ Vorlage war Michis Demo «Passen wir zusammen?». Dieses Repo ist der Nachbau f�
 | `src/projektsuche.js` | Liest die Projektübersicht der Website und sucht passende Projekte. |
 | `src/website-projekte.js` | Schnappschuss der Website-Projekte, nur für Testseite und Übersicht. |
 | `assets/berta.webp` | Bertas Bild: die Originaldatei aus Michis Vorlage, unverändert (666 × 768 Pixel, transparenter Hintergrund). |
-| `assets/projekte/` | Projektbilder. Dateiname = Kurzname des Projekts, z. B. `gianni.webp`. |
+| `assets/projekte/` | Teaserbilder der Projekte von der Website. Dateiname = Pfad des Projekts, z. B. `kauwerk.webp`. |
 | `index.html` | Testseite. |
 | `uebersicht.html` | Alle Kombinationen auf einen Blick. |
 | `IDEEN.md` | Sammelstelle für Ideen. |
@@ -52,15 +52,15 @@ Einstellen lässt sich das in `src/inhalte.js` unter `websiteProjekte`: ein- und
 Gut zu wissen:
 
 - Berta holt die Übersicht einmal, wenn jemand das Fenster öffnet, und merkt sie sich 30 Minuten.
-- Die Bilder der Projekte kommen ebenfalls von der Website, in kleiner Auflösung. Fehlt ein Bild in `assets/projekte/`, nimmt Berta auch fürs Match das Bild von der Website.
-- Live funktioniert das nur auf `schnyder-werbung.ch` selbst. Auf der Testseite greift Berta auf den Schnappschuss in `src/website-projekte.js` zurück (ohne Bilder).
+- Die Bilder der Projekte kommen ebenfalls von der Website: Berta nimmt das Teaserbild der Übersicht in kleiner Auflösung, fürs Match und für «Passt auch dazu».
+- Live funktioniert das nur auf `schnyder-werbung.ch` selbst. Auf der Testseite greift Berta auf den Schnappschuss in `src/website-projekte.js` und auf die Bilder in `assets/projekte/` zurück.
 - Berta liest die Karten der Übersicht aus: Link auf `/projekte/…`, Überschrift, Tags, Bild. Wird die Übersicht umgebaut, `src/projektsuche.js` prüfen.
 
 ## Bilder
 
 **Berta:** `assets/berta.webp` ist die Originaldatei aus Michis Vorlage. Das Widget zeichnet nichts nach und verändert das Bild nicht, es bewegt es nur (hüpfen, wackeln, jubeln). Ein neues Bild von Berta einfach unter demselben Namen ablegen.
 
-**Projekte:** Auf der Website holt Berta die Projektbilder selbst von der Projektübersicht. Wer ein anderes Bild will, legt es in `assets/projekte/` ab, benannt nach dem Kurznamen (`gianni.webp`, `novoglace.webp` usw.), etwa 400 × 330 Pixel. Gibt es gar kein Bild, steht dort ein dunkles Feld mit den Anfangsbuchstaben.
+**Projekte:** Berta zeigt pro Projekt das Teaserbild aus der Projektübersicht der Website. Auf der Website holt sie es live, neue Projekte haben ihr Bild also automatisch. In `assets/projekte/` liegt eine Kopie aller 28 Teaserbilder (Stand 15.12.2026, 480 Pixel breit), benannt nach dem Pfad des Projekts (`kauwerk.webp`, `novoglace.webp` usw.). Die braucht Berta dort, wo sie die Website nicht erreicht. Gibt es gar kein Bild, steht ein dunkles Feld mit den Anfangsbuchstaben.
 
 ## Auf der Website einbauen
 
