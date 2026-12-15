@@ -80,6 +80,8 @@ Ein eigener Knopf auf der Seite kann Berta öffnen:
 
 Oder per Skript: `Berta.oeffnen()`, `Berta.schliessen()`, `Berta.neuStarten()`.
 
+Auf einzelnen Seiten ausblenden: `document.querySelector('berta-bot').hidden = true`.
+
 ## Farben und Schriften anpassen
 
 Über CSS-Variablen auf der Website, ohne den Code anzufassen:

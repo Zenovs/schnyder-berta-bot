@@ -177,6 +177,8 @@
     '  pointer-events: none;',
     '  -webkit-font-smoothing: antialiased;',
     '}',
+    /* Die Website kann Berta ausblenden: document.querySelector('berta-bot').hidden = true */
+    ':host([hidden]) { display: none; }',
     '*, *::before, *::after { box-sizing: border-box; }',
     '[hidden] { display: none !important; }',
     'button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }',
