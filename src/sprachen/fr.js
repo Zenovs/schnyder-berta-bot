@@ -21,7 +21,7 @@ window.BERTA_SPRACHEN.fr = {
 
   texte: {
     schritt1: 'Question 1 sur 2',
-    frage1: 'Qui est derrière ?',
+    frage1: 'On va bien ensemble ?',
     frage1Text: 'Tu me dis pour qui tu cherches une agence ?',
     schritt2: 'Question 2 sur 2',
     frage2: 'Qu’est-ce qui compte pour toi ?',

@@ -93,7 +93,7 @@ window.BERTA_INHALTE = {
   /* ------------------------------------------------------------------ */
   texte: {
     schritt1: 'Frage 1 von 2',
-    frage1: 'Wer steckt dahinter?',
+    frage1: 'Passen wir zusammen?',
     frage1Text: 'Verrätst du mir, für wen du eine Agentur suchst?',
 
     schritt2: 'Frage 2 von 2',

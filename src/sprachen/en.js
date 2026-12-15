@@ -21,7 +21,7 @@ window.BERTA_SPRACHEN.en = {
 
   texte: {
     schritt1: 'Question 1 of 2',
-    frage1: 'Who’s behind it?',
+    frage1: 'Are we a match?',
     frage1Text: 'Tell me who you’re looking for an agency for.',
     schritt2: 'Question 2 of 2',
     frage2: 'What matters to you?',
