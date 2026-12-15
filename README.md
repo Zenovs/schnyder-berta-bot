@@ -1,0 +1,110 @@
+# schnyder-berta-bot
+
+Berta ist der Schwarznasenagent von Schnydär. Sie sitzt unten rechts auf der Website, stellt zwei Fragen zum Anklicken und zeigt danach ein Projekt, das zum Vorhaben passt. Eintippen muss niemand etwas.
+
+Vorlage war Michis Demo «Passen wir zusammen?». Dieses Repo ist der Nachbau für die eigene Website: ohne fremde Adresse, ohne Freitextfeld, mit Inhalten, die sich in einer einzigen Datei pflegen lassen.
+
+## Ansehen
+
+`index.html` im Browser öffnen (Doppelklick genügt). Unten rechts meldet sich Berta nach zwei Sekunden.
+
+`uebersicht.html` zeigt alle 32 Kombinationen aus beiden Fragen in Tabellen und meldet, wenn etwas fehlt.
+
+## Was liegt wo
+
+| Datei | Wofür |
+| --- | --- |
+| `src/inhalte.js` | Fragen, Antworten, Texte, Projekte, Kontakt. **Hier wird am meisten gearbeitet.** |
+| `src/berta.js` | Fenster, Ablauf, Aussehen, Bewegungen. |
+| `src/schaf.js` | Gezeichnetes Platzhalter-Schaf. Erscheint nur, wenn `assets/berta.webp` fehlt. |
+| `assets/berta.webp` | Bertas Bild (Original aus Michis Demo, transparenter Hintergrund). |
+| `assets/projekte/` | Projektbilder. Dateiname = Kurzname des Projekts, z. B. `gianni.webp`. |
+| `index.html` | Testseite. |
+| `uebersicht.html` | Alle Kombinationen auf einen Blick. |
+| `IDEEN.md` | Sammelstelle für Ideen. |
+
+## Inhalte ändern
+
+Alles steht in `src/inhalte.js`, mit Erklärungen direkt in der Datei.
+
+- **Frage 1** sind die Einträge unter `profile` (z. B. «KMU & Handwerk»).
+- **Frage 2** sind die `antworten` eines Profils. Jede Antwort hat ein `label` (der Knopf), einen `titel`, einen `text` und ein `projekt`.
+- **Projekte** stehen unter `projekte`. Bei einer Antwort steht nur der Kurzname, z. B. `projekt: 'novoglace'`.
+
+Nach einer Änderung `uebersicht.html` neu laden. Steht oben «Alles vollständig», passt es.
+
+## Bilder
+
+**Berta:** Das Bild gehört nach `assets/berta.webp`. Solange die Datei fehlt, zeigt das Widget ein gezeichnetes Platzhalter-Schaf. Sobald sie da ist, erscheint automatisch das Original.
+
+**Projekte:** Ein Bild pro Projekt in `assets/projekte/`, benannt nach dem Kurznamen (`gianni.webp`, `novoglace.webp` usw.), etwa 400 × 330 Pixel. Fehlt ein Bild, steht dort ein dunkles Feld mit den Anfangsbuchstaben.
+
+## Auf der Website einbauen
+
+Die Ordner `src` und `assets` auf den Server legen, zum Beispiel unter `/berta/`. Dann eine Zeile vor dem schliessenden `</body>`:
+
+```html
+<script src="/berta/src/berta.js" defer></script>
+```
+
+Berta lädt den Rest selbst nach. Sie läuft abgekapselt (Shadow DOM), das CSS der Website und das von Berta kommen sich nicht in die Quere. Es gibt keine Abhängigkeiten und keinen Build-Schritt.
+
+Ein eigener Knopf auf der Seite kann Berta öffnen:
+
+```html
+<button data-berta-oeffnen>Match starten</button>
+```
+
+Oder per Skript: `Berta.oeffnen()`, `Berta.schliessen()`, `Berta.neuStarten()`.
+
+## Farben und Schriften anpassen
+
+Über CSS-Variablen auf der Website, ohne den Code anzufassen:
+
+```css
+berta-bot {
+  --berta-gruen: #6cff00;
+  --berta-limette: #caff00;
+  --berta-tinte: #131411;
+  --berta-papier: #f5f5ee;
+  --berta-schrift-titel: Archivo, sans-serif;
+  --berta-abstand: 20px;
+}
+```
+
+Die Schriften Archivo und Plex verwendet Berta automatisch, wenn die Website sie lädt.
+
+## Auswertung
+
+Berta meldet jeden Schritt als Ereignis. Damit lässt sich zählen, welche Kombinationen gewählt werden:
+
+```js
+document.addEventListener('berta:match', function (ereignis) {
+  console.log(ereignis.detail);
+  // { profil: 'kmu', profilLabel: 'KMU & Handwerk', antwort: 'Mehr Anfragen',
+  //   projekt: 'novoglace', projektName: 'Novoglace' }
+});
+```
+
+Ereignisse: `berta:einladung`, `berta:offen`, `berta:profil`, `berta:antwort`, `berta:match`, `berta:projekt`, `berta:kontakt`, `berta:kontaktseite`, `berta:neu`, `berta:zu`.
+
+Berta selbst speichert nichts über Besucherinnen und Besucher. Sie merkt sich nur für die laufende Sitzung, ob die Sprechblase weggeklickt wurde.
+
+## Verhalten
+
+- Die Sprechblase kommt nach zwei Sekunden (`einladungNachMs` in `inhalte.js`). Wer sie schliesst, sieht sie in dieser Sitzung nicht mehr.
+- Alles ist mit der Tastatur bedienbar. `Esc` schliesst das Fenster.
+- Wer im Betriebssystem «Bewegung reduzieren» eingestellt hat, sieht keine Animationen.
+- Auf dem Handy nimmt das Fenster die ganze Breite ein.
+
+## Mitmachen
+
+Ideen kommen in `IDEEN.md` oder als Issue auf GitHub. Kleine Textänderungen in `src/inhalte.js` gehen direkt auf `main`. Für grössere Umbauten lohnt sich ein eigener Branch mit Pull Request, damit jemand gegenlesen kann.
+
+## Offen
+
+- [ ] `assets/berta.webp` ablegen (Originalbild aus Michis Demo).
+- [ ] Projektbilder in `assets/projekte/` ablegen.
+- [ ] Texte in `src/inhalte.js` gegenlesen. Die Zuordnung der Projekte stammt aus Michis Demo, Titel und Antworttexte sind neu geschrieben und ein Vorschlag.
+- [ ] Projekt-Adressen prüfen: `uebersicht.html` hat pro Projekt einen Link «öffnen».
+- [ ] «Aletsch Arena» kommt in keiner Kombination vor. «Verband & Verein», «Gemeinde & Institution» und «Hotel & Tourismus» zeigen bei allen vier Antworten dasselbe Projekt.

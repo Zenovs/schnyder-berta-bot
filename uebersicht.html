@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Berta · Übersicht aller Kombinationen</title>
+  <style>
+    :root {
+      --tinte: #131411;
+      --papier: #f5f5ee;
+      --limette: #caff00;
+      --linie: #cdd1c4;
+      --grau: #62645b;
+      --warnung: #ffe08a;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 24px 80px;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--tinte);
+      background: var(--papier);
+    }
+    main { max-width: 1100px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 34px; letter-spacing: -0.02em; }
+    h2 { margin: 44px 0 4px; font-size: 22px; }
+    .hinweis { margin: 0 0 8px; color: var(--grau); max-width: 70ch; }
+    .frage { margin: 0 0 12px; font-style: italic; }
+    .zahl { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--grau); }
+    table { width: 100%; border-collapse: collapse; background: #fffffa; border: 2px solid var(--tinte); }
+    th, td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--linie); }
+    th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; background: var(--tinte); color: var(--papier); }
+    tr:last-child td { border-bottom: 0; }
+    td.knopf { font-weight: 700; width: 19%; }
+    td.titel { font-weight: 700; width: 22%; }
+    td.projekt { width: 19%; white-space: nowrap; }
+    .marke { display: inline-block; padding: 2px 7px; background: var(--limette); font-weight: 700; }
+    .fehler { background: var(--warnung); }
+    .meldungen { margin: 20px 0 0; padding: 14px 18px; border: 2px solid var(--tinte); background: #fffffa; }
+    .meldungen.gut { background: var(--limette); }
+    .meldungen ul { margin: 6px 0 0; padding-left: 20px; }
+    .wrap { overflow-x: auto; }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="zahl"><a href="index.html">← zur Testseite</a></p>
+  <h1>Alle Kombinationen</h1>
+  <p class="hinweis">Diese Seite liest <code>src/inhalte.js</code> und zeigt, was Berta nach welchen zwei Klicks sagt. Nach einer Änderung einfach neu laden.</p>
+
+  <div id="meldungen"></div>
+
+  <h2>Projekte</h2>
+  <p class="hinweis">Wie oft Berta welches Projekt zeigt. Projekte mit 0 kommen im Moment nie vor.</p>
+  <div class="wrap"><table id="projekte"></table></div>
+
+  <div id="profile"></div>
+</main>
+
+<script src="src/inhalte.js"></script>
+<script>
+(function () {
+  var daten = window.BERTA_INHALTE;
+  var ein = daten.einstellungen;
+
+  function h(tag, attribute, kinder) {
+    var knoten = document.createElement(tag);
+    Object.keys(attribute || {}).forEach(function (name) { knoten.setAttribute(name, attribute[name]); });
+    (kinder || []).forEach(function (kind) {
+      knoten.appendChild(typeof kind === 'string' ? document.createTextNode(kind) : kind);
+    });
+    return knoten;
+  }
+
+  var meldungen = [];
+  var zaehler = {};
+  Object.keys(daten.projekte).forEach(function (id) { zaehler[id] = 0; });
+
+  var profileFeld = document.getElementById('profile');
+
+  daten.profile.forEach(function (profil, nummer) {
+    profileFeld.appendChild(h('h2', {}, [(nummer + 1) + '. ' + profil.label]));
+    profileFeld.appendChild(h('p', { class: 'frage' }, ['Berta fragt: «' + profil.frage + '»']));
+
+    if (profil.antworten.length !== 4) {
+      meldungen.push('«' + profil.label + '» hat ' + profil.antworten.length + ' Antworten. Vier passen am besten ins Fenster.');
+    }
+
+    var tabelle = h('table', {}, [
+      h('tr', {}, [h('th', {}, ['Knopf']), h('th', {}, ['Titel']), h('th', {}, ['Text']), h('th', {}, ['Projekt'])])
+    ]);
+
+    profil.antworten.forEach(function (antwort) {
+      var projekt = daten.projekte[antwort.projekt];
+      var zeile = h('tr', {}, [
+        h('td', { class: 'knopf' }, [antwort.label || '–']),
+        h('td', { class: 'titel' }, [antwort.titel || '–']),
+        h('td', {}, [antwort.text || '–']),
+        h('td', { class: 'projekt' }, [projekt ? projekt.name : '«' + antwort.projekt + '» gibt es nicht'])
+      ]);
+      if (!projekt) {
+        zeile.className = 'fehler';
+        meldungen.push('«' + profil.label + ' → ' + antwort.label + '» zeigt auf das Projekt «' + antwort.projekt + '», das es in der Liste nicht gibt.');
+      } else {
+        zaehler[antwort.projekt]++;
+      }
+      ['label', 'titel', 'text'].forEach(function (feld) {
+        if (!antwort[feld]) {
+          zeile.className = 'fehler';
+          meldungen.push('«' + profil.label + ' → ' + (antwort.label || '?') + '»: Feld «' + feld + '» fehlt.');
+        }
+      });
+      tabelle.appendChild(zeile);
+    });
+
+    var huelle = h('div', { class: 'wrap' }, [tabelle]);
+    profileFeld.appendChild(huelle);
+  });
+
+  var projektTabelle = document.getElementById('projekte');
+  projektTabelle.appendChild(h('tr', {}, [
+    h('th', {}, ['Kurzname']), h('th', {}, ['Name']), h('th', {}, ['Kategorie']), h('th', {}, ['Wie oft']), h('th', {}, ['Seite'])
+  ]));
+  Object.keys(daten.projekte).forEach(function (id) {
+    var projekt = daten.projekte[id];
+    var zeile = h('tr', {}, [
+      h('td', {}, [h('code', {}, [id])]),
+      h('td', {}, [projekt.name]),
+      h('td', {}, [projekt.kategorie]),
+      h('td', {}, [h('span', { class: zaehler[id] ? 'marke' : '' }, [String(zaehler[id])])]),
+      h('td', {}, [h('a', { href: ein.projekteAdresse + projekt.pfad, target: '_blank', rel: 'noopener' }, ['öffnen'])])
+    ]);
+    if (!zaehler[id]) zeile.className = 'fehler';
+    projektTabelle.appendChild(zeile);
+    ['name', 'kategorie', 'pfad', 'geschichte'].forEach(function (feld) {
+      if (!projekt[feld]) meldungen.push('Projekt «' + id + '»: Feld «' + feld + '» fehlt.');
+    });
+  });
+
+  var feld = document.getElementById('meldungen');
+  var kombinationen = daten.profile.reduce(function (summe, profil) { return summe + profil.antworten.length; }, 0);
+  if (meldungen.length) {
+    feld.appendChild(h('div', { class: 'meldungen' }, [
+      h('strong', {}, [meldungen.length + (meldungen.length === 1 ? ' Hinweis' : ' Hinweise')]),
+      h('ul', {}, meldungen.map(function (text) { return h('li', {}, [text]); }))
+    ]));
+  } else {
+    feld.appendChild(h('div', { class: 'meldungen gut' }, [
+      h('strong', {}, ['Alles vollständig. ']),
+      daten.profile.length + ' Profile, ' + kombinationen + ' Kombinationen, ' + Object.keys(daten.projekte).length + ' Projekte.'
+    ]));
+  }
+})();
+</script>
+</body>
+</html>
