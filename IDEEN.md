@@ -22,3 +22,4 @@ Hier sammeln wir, was Berta noch können, sagen oder zeigen soll. Einfach unten 
 - [x] Zwei Klicks statt Texteingabe.
 - [x] Mail an Michi enthält die gewählten Antworten.
 - [x] Übersicht aller Kombinationen (`uebersicht.html`).
+- [x] Berta durchsucht die Projekte der Website und zeigt weitere passende («Passt auch dazu»).

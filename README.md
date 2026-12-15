@@ -16,6 +16,8 @@ Vorlage war Michis Demo «Passen wir zusammen?». Dieses Repo ist der Nachbau f�
 | --- | --- |
 | `src/inhalte.js` | Fragen, Antworten, Texte, Projekte, Kontakt. **Hier wird am meisten gearbeitet.** |
 | `src/berta.js` | Fenster, Ablauf, Aussehen, Bewegungen. |
+| `src/projektsuche.js` | Liest die Projektübersicht der Website und sucht passende Projekte. |
+| `src/website-projekte.js` | Schnappschuss der Website-Projekte, nur für Testseite und Übersicht. |
 | `assets/berta.webp` | Bertas Bild: die Originaldatei aus Michis Vorlage, unverändert (666 × 768 Pixel, transparenter Hintergrund). |
 | `assets/projekte/` | Projektbilder. Dateiname = Kurzname des Projekts, z. B. `gianni.webp`. |
 | `index.html` | Testseite. |
@@ -32,11 +34,33 @@ Alles steht in `src/inhalte.js`, mit Erklärungen direkt in der Datei.
 
 Nach einer Änderung `uebersicht.html` neu laden. Steht oben «Alles vollständig», passt es.
 
+## Projekte von der Website
+
+Unter dem Match zeigt Berta unter «Passt auch dazu» bis zu zwei weitere Projekte. Die holt sie direkt aus der Projektübersicht der Website (`schnyder-werbung.ch/projekte`). Ein neues Projekt auf der Website kennt Berta also sofort, ohne dass es hier jemand nachträgt.
+
+So sucht sie:
+
+- Beim **Profil** steht `branche`: Wörter, die im Projekttitel vorkommen (z. B. `'gemeinde'`, `'restaurant'`).
+- Bei der **Antwort** steht `suche`: Stichwörter aus Titel und Tags der Projekte (z. B. `'employer branding'`, `'web'`).
+- Punkte: 3, wenn die Branche im Titel steht. 3 für jedes Stichwort im Titel, 1 für jedes Stichwort, das nur in den Tags steht. Bei Gleichstand gewinnt das Projekt, das auf der Website weiter oben steht.
+- Das Projekt, das Berta ohnehin als Match zeigt, kommt nicht doppelt.
+
+Welche Projekte Berta pro Kombination findet, zeigt `uebersicht.html` in der Spalte «Dazu von der Website».
+
+Einstellen lässt sich das in `src/inhalte.js` unter `websiteProjekte`: ein- und ausschalten, Adresse der Übersicht, wie viele Projekte durchsucht und gezeigt werden.
+
+Gut zu wissen:
+
+- Berta holt die Übersicht einmal, wenn jemand das Fenster öffnet, und merkt sie sich 30 Minuten.
+- Die Bilder der Projekte kommen ebenfalls von der Website, in kleiner Auflösung. Fehlt ein Bild in `assets/projekte/`, nimmt Berta auch fürs Match das Bild von der Website.
+- Live funktioniert das nur auf `schnyder-werbung.ch` selbst. Auf der Testseite greift Berta auf den Schnappschuss in `src/website-projekte.js` zurück (ohne Bilder).
+- Berta liest die Karten der Übersicht aus: Link auf `/projekte/…`, Überschrift, Tags, Bild. Wird die Übersicht umgebaut, `src/projektsuche.js` prüfen.
+
 ## Bilder
 
 **Berta:** `assets/berta.webp` ist die Originaldatei aus Michis Vorlage. Das Widget zeichnet nichts nach und verändert das Bild nicht, es bewegt es nur (hüpfen, wackeln, jubeln). Ein neues Bild von Berta einfach unter demselben Namen ablegen.
 
-**Projekte:** Ein Bild pro Projekt in `assets/projekte/`, benannt nach dem Kurznamen (`gianni.webp`, `novoglace.webp` usw.), etwa 400 × 330 Pixel. Fehlt ein Bild, steht dort ein dunkles Feld mit den Anfangsbuchstaben.
+**Projekte:** Auf der Website holt Berta die Projektbilder selbst von der Projektübersicht. Wer ein anderes Bild will, legt es in `assets/projekte/` ab, benannt nach dem Kurznamen (`gianni.webp`, `novoglace.webp` usw.), etwa 400 × 330 Pixel. Gibt es gar kein Bild, steht dort ein dunkles Feld mit den Anfangsbuchstaben.
 
 ## Auf der Website einbauen
 
@@ -85,7 +109,7 @@ document.addEventListener('berta:match', function (ereignis) {
 });
 ```
 
-Ereignisse: `berta:einladung`, `berta:offen`, `berta:profil`, `berta:antwort`, `berta:match`, `berta:projekt`, `berta:kontakt`, `berta:kontaktseite`, `berta:neu`, `berta:zu`.
+Ereignisse: `berta:einladung`, `berta:offen`, `berta:profil`, `berta:antwort`, `berta:match`, `berta:weitere`, `berta:projekt`, `berta:kontakt`, `berta:kontaktseite`, `berta:neu`, `berta:zu`.
 
 Berta selbst speichert nichts über Besucherinnen und Besucher. Sie merkt sich nur für die laufende Sitzung, ob die Sprechblase weggeklickt wurde.
 
@@ -102,7 +126,6 @@ Ideen kommen in `IDEEN.md` oder als Issue auf GitHub. Kleine Textänderungen in 
 
 ## Offen
 
-- [ ] Projektbilder in `assets/projekte/` ablegen.
 - [ ] Texte in `src/inhalte.js` gegenlesen. Die Zuordnung der Projekte stammt aus Michis Demo, Titel und Antworttexte sind neu geschrieben und ein Vorschlag.
-- [ ] Projekt-Adressen prüfen: `uebersicht.html` hat pro Projekt einen Link «öffnen».
+- [ ] Stichwörter (`branche`, `suche`) in `src/inhalte.js` schärfen: In `uebersicht.html` nachsehen, ob die gefundenen Projekte passen.
 - [ ] «Aletsch Arena» kommt in keiner Kombination vor. «Verband & Verein», «Gemeinde & Institution» und «Hotel & Tourismus» zeigen bei allen vier Antworten dasselbe Projekt.

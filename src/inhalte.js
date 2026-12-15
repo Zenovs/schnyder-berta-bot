@@ -50,7 +50,18 @@ window.BERTA_INHALTE = {
     // Ordner mit den Projektbildern, vom Ordner «src» aus gesehen.
     // Dateiname = Kurzname des Projekts, z. B. gianni.webp
     bilderOrdner: '../assets/projekte/',
-    bilderEndung: '.webp'
+    bilderEndung: '.webp',
+
+    // Berta durchsucht zusätzlich die Projektübersicht der Website und zeigt
+    // unter dem Match weitere passende Projekte. So kennt sie neue Projekte,
+    // sobald sie auf der Website stehen. Gesucht wird mit «branche» (beim
+    // Profil) und «suche» (bei der Antwort), siehe weiter unten.
+    websiteProjekte: {
+      aktiv: true,
+      seite: 'https://schnyder-werbung.ch/projekte',
+      anzahlDurchsuchen: 0, // 0 = alle Projekte. 12 = nur die zwölf obersten.
+      anzahlZeigen: 2
+    }
   },
 
   /* ------------------------------------------------------------------ */
@@ -69,6 +80,7 @@ window.BERTA_INHALTE = {
     schrittMatch: 'Dein Match',
     ausDerWerkstatt: 'Aus unserer Werkstatt',
     projektAnsehen: 'Projekt ansehen',
+    weitereProjekte: 'Passt auch dazu',
     kontaktKnopf: 'Michi schreiben',
     kontaktLink: 'Kontaktseite',
 
@@ -161,253 +173,299 @@ window.BERTA_INHALTE = {
   /*    «frage» ist Bertas Einleitung zu Frage 2.                       */
   /*    «antworten» sind die vier Knöpfe von Frage 2. Jede Antwort hat  */
   /*    einen Titel, einen Text und ein Projekt.                        */
+  /*                                                                    */
+  /*    Für die Suche auf der Website:                                  */
+  /*    «branche» (beim Profil): Wörter, die im Projekttitel vorkommen. */
+  /*    «suche» (bei der Antwort): Stichwörter aus Titel und Tags der   */
+  /*    Projekte. Kleinschreibung genügt, Wortteile zählen auch:        */
+  /*    'web' findet Website, Webauftritt und Webdesign.                */
   /* ------------------------------------------------------------------ */
   profile: [
     {
       id: 'klein',
       label: 'Kleiner Betrieb',
+      branche: ['gelateria', 'restaurant', 'praxis', 'alp'],
       frage: 'Gut so. Bei uns muss niemand gross sein, um ernst genommen zu werden. Was ist dir wichtig?',
       antworten: [
         {
           label: 'Ein kleines Budget',
           titel: 'Klein starten geht bei uns.',
           text: 'Wir schauen zuerst, was dein Budget hergibt, und beginnen mit dem, was am meisten bringt. Der Rest darf später wachsen.',
-          projekt: 'gianni'
+          projekt: 'gianni',
+          suche: ['corporate design', 'branding', 'packaging']
         },
         {
           label: 'Nur ein Logo',
           titel: 'Ein Logo ist ein guter Anfang.',
           text: 'Wir fragen zuerst, wofür dein Betrieb steht. Daraus entsteht ein Zeichen, das gross und klein funktioniert.',
-          projekt: 'kauwerk'
+          projekt: 'kauwerk',
+          suche: ['naming', 'marke', 'corporate design']
         },
         {
           label: 'Schnell loslegen',
           titel: 'Dann legen wir los.',
           text: 'Ein kurzes Gespräch, eine erste Idee, ein klarer nächster Schritt. Lange Konzeptphasen sparen wir uns, wenn du sie nicht brauchst.',
-          projekt: 'gianni'
+          projekt: 'gianni',
+          suche: ['kampagne', 'social media']
         },
         {
           label: 'Direkter Kontakt',
           titel: 'Du redest mit Menschen.',
           text: 'Du bekommst eine Ansprechperson, die dein Projekt kennt. Fragen klärst du direkt mit ihr.',
-          projekt: 'gianni'
+          projekt: 'gianni',
+          suche: []
         }
       ]
     },
     {
       id: 'startup',
       label: 'Start-up',
+      branche: ['praxis', 'nordlys'],
       frage: 'Am Anfang ist vieles offen. Was brauchst du für den Start?',
       antworten: [
         {
           label: 'Name & erster Auftritt',
           titel: 'Ein Name, der bleibt.',
           text: 'Wir suchen mit dir einen Namen und geben ihm ein Gesicht. So trittst du vom ersten Tag an wie ein fertiges Unternehmen auf.',
-          projekt: 'kauwerk'
+          projekt: 'kauwerk',
+          suche: ['naming', 'branding', 'markenauftritt']
         },
         {
           label: 'Budget im Griff',
           titel: 'Erst das Nötige, dann das Schöne.',
           text: 'Wir legen mit dir fest, was es zum Start wirklich braucht, und sagen dir vorher, was es kostet. Ausbauen kannst du später.',
-          projekt: 'praxis'
+          projekt: 'praxis',
+          suche: ['branding', 'web']
         },
         {
           label: 'Jemand denkt mit',
           titel: 'Wir denken mit.',
           text: 'Bevor wir gestalten, stellen wir Fragen: Wer soll dich finden, und warum soll er bleiben? Daraus wird ein Plan, den du verstehst.',
-          projekt: 'kauwerk'
+          projekt: 'kauwerk',
+          suche: ['strategie', 'positionierung']
         },
         {
           label: 'Eine erste Website',
           titel: 'Eine Website, die zum Start reicht.',
           text: 'Wir bauen dir einen Auftritt, der sagt, wer du bist und wie man dich erreicht. Wachsen kann er mit dir.',
-          projekt: 'praxis'
+          projekt: 'praxis',
+          suche: ['web', 'ux/ui']
         }
       ]
     },
     {
       id: 'kmu',
       label: 'KMU & Handwerk',
+      branche: ['holzbau', 'gebäudetechnik', 'baumaschinen', 'architekten', 'wohngefühl'],
       frage: 'Du kennst deinen Betrieb. Wo würdest du dir eine zweite Hand wünschen?',
       antworten: [
         {
           label: 'Fachkräfte gewinnen',
           titel: 'Zeig, wer bei dir arbeitet.',
           text: 'Gute Leute wollen wissen, zu wem sie kommen. Wir zeigen deinen Betrieb so, wie er ist, mit den Menschen, die dort arbeiten.',
-          projekt: 'holzbau'
+          projekt: 'holzbau',
+          suche: ['employer branding', 'recruiting']
         },
         {
           label: 'Mehr Anfragen',
           titel: 'Wo sind die richtigen Leute?',
           text: 'Mit dir schauen wir an, wen du erreichen willst und wo diese Menschen heute auf dich treffen. Dort setzen wir mit einer ersten Idee an.',
-          projekt: 'novoglace'
+          projekt: 'novoglace',
+          suche: ['kampagne', 'digital marketing', 'social media']
         },
         {
           label: 'Marketing abgeben',
           titel: 'Gib es ab, wir bleiben dran.',
           text: 'Wir übernehmen, was bei dir liegen bleibt: planen, gestalten, umsetzen. Du gibst frei und hast den Kopf frei fürs Tagesgeschäft.',
-          projekt: 'holzbau'
+          projekt: 'holzbau',
+          suche: ['kommunikation', 'social media', 'digital marketing']
         },
         {
           label: 'Kurze Wege',
           titel: 'Wir sind nicht weit weg.',
           text: 'Wir sitzen im Wallis und kommen auch gern bei dir vorbei. Vieles klärt sich am Tisch schneller als per Mail.',
-          projekt: 'holzbau'
+          projekt: 'holzbau',
+          suche: []
         }
       ]
     },
     {
       id: 'hotel',
       label: 'Hotel & Tourismus',
+      branche: ['hotel', 'restaurant', 'brasserie', 'arena', 'bergbahnen', 'collection', 'alp'],
       frage: 'Geht es um deine Gäste oder um dein Team? Sag mir, wo der Schuh drückt.',
       antworten: [
         {
           label: 'Mehr Direktbuchungen',
           titel: 'Gäste sollen bei dir buchen.',
           text: 'Wir zeigen dein Haus so, dass Gäste direkt bei dir landen. Website, Bilder und Texte arbeiten dafür zusammen.',
-          projekt: 'hotels'
+          projekt: 'hotels',
+          suche: ['web', 'digital marketing', 'content']
         },
         {
           label: 'Unser Haus zeigen',
           titel: 'Dein Haus hat eine Geschichte.',
           text: 'Wir finden heraus, was dein Haus besonders macht, und geben dem ein Gesicht: vom Logo über die Bildwelt bis zur Menükarte.',
-          projekt: 'hotels'
+          projekt: 'hotels',
+          suche: ['markenauftritt', 'markenarchitektur', 'branding']
         },
         {
           label: 'Entlastung im Alltag',
           titel: 'In der Saison hast du anderes zu tun.',
           text: 'Wir planen mit dir voraus und setzen um, während du Gastgeber bist. Du gibst nur noch frei.',
-          projekt: 'hotels'
+          projekt: 'hotels',
+          suche: ['kommunikation', 'social media', 'content']
         },
         {
           label: 'Ein fester Kontakt',
           titel: 'Eine Person, die dein Haus kennt.',
           text: 'Du erklärst dein Haus einmal. Danach weiss deine Ansprechperson bei uns, wie ihr tickt und was als Nächstes ansteht.',
-          projekt: 'hotels'
+          projekt: 'hotels',
+          suche: []
         }
       ]
     },
     {
       id: 'verband',
       label: 'Verband & Verein',
+      branche: ['verband', 'vereinigung', 'suissetec', 'bauberufe'],
       frage: 'Mitglieder, Vorstand, Partner: Bei euch reden viele mit. Was ist gerade das Thema?',
       antworten: [
         {
           label: 'Alle an einen Tisch',
           titel: 'Viele Stimmen, eine Richtung.',
           text: 'Wir holen die Beteiligten früh ab und moderieren, bis ein gemeinsames Bild steht. Dann ziehen beim Umsetzen alle am selben Strick.',
-          projekt: 'bauberufe'
+          projekt: 'bauberufe',
+          suche: ['strategie', 'kommunikation', 'organisationsentwicklung']
         },
         {
           label: 'Mitglieder erreichen',
           titel: 'Damit es bei den Mitgliedern ankommt.',
           text: 'Wir schauen, was eure Mitglieder wirklich lesen und wo. Daraus entsteht Kommunikation, die nicht im Postfach untergeht.',
-          projekt: 'bauberufe'
+          projekt: 'bauberufe',
+          suche: ['kommunikation', 'kampagne', 'digital marketing']
         },
         {
           label: 'Ein starker Anlass',
           titel: 'Ein Anlass, von dem man erzählt.',
           text: 'Wir denken euren Anlass als Erlebnis: von der Idee über den Auftritt vor Ort bis zu dem, was danach bleibt.',
-          projekt: 'bauberufe'
+          projekt: 'bauberufe',
+          suche: ['event']
         },
         {
           label: 'Mehrere Sprachen',
           titel: 'Eine Idee, mehrere Sprachen.',
           text: 'Wir planen Kampagnen von Anfang an mehrsprachig, damit sie in jeder Sprache stimmen und nicht nur übersetzt wirken.',
-          projekt: 'bauberufe'
+          projekt: 'bauberufe',
+          suche: ['kommunikation', 'kampagne']
         }
       ]
     },
     {
       id: 'industrie',
       label: 'Industrie & Grossfirma',
+      branche: ['holding', 'group', 'bergbahnen', 'baumaschinen'],
       frage: 'Grosse Strukturen kennen wir. Wo braucht euer Team Verstärkung?',
       antworten: [
         {
           label: 'Fachkräfte gewinnen',
           titel: 'Zeigt, wie es bei euch wirklich ist.',
           text: 'Fachleute schauen genau hin. Wir machen sichtbar, wie bei euch gearbeitet wird, mit echten Leuten aus dem Betrieb.',
-          projekt: 'imboden'
+          projekt: 'imboden',
+          suche: ['employer branding', 'recruiting']
         },
         {
           label: 'Technik erklären',
           titel: 'Kompliziert darf einfach klingen.',
           text: 'Wir lassen uns eure Technik erklären, bis wir sie verstehen. Dann erzählen wir sie aus Sicht derer, die sie kaufen sollen.',
-          projekt: 'secusuisse'
+          projekt: 'secusuisse',
+          suche: ['kommunikation', 'storytelling', 'video']
         },
         {
           label: 'Teams koordinieren',
           titel: 'Wir passen in eure Abläufe.',
           text: 'Marketing, Verkauf, Geschäftsleitung: Wir arbeiten mit festen Ansprechpersonen und klaren Freigaben, damit alle wissen, woran sie sind.',
-          projekt: 'secusuisse'
+          projekt: 'secusuisse',
+          suche: ['strategie', 'markenarchitektur', 'subbrands', 'organisationsentwicklung']
         },
         {
           label: 'Wirkung messen',
           titel: 'Was hat es gebracht?',
           text: 'Wir legen vor dem Start fest, woran wir Erfolg messen, und zeigen euch danach die Zahlen. Auch die, die noch nicht passen.',
-          projekt: 'novoglace'
+          projekt: 'novoglace',
+          suche: ['digital marketing', 'kampagne']
         }
       ]
     },
     {
       id: 'gemeinde',
       label: 'Gemeinde & Institution',
+      branche: ['gemeinde', 'kantons', 'polizei'],
       frage: 'Was soll für eure Bevölkerung oder eure Zielgruppe einfacher werden?',
       antworten: [
         {
           label: 'Menschen erreichen',
           titel: 'Für alle verständlich.',
           text: 'Wir schreiben und gestalten so, dass es alle verstehen: klare Sprache, klare Wege, auf Papier und digital.',
-          projekt: 'lalden'
+          projekt: 'lalden',
+          suche: ['kommunikation', 'kampagne', 'prävention']
         },
         {
           label: 'Digitale Angebote',
           titel: 'Online erledigen, was online geht.',
           text: 'Wir bauen digitale Angebote von den Fragen der Leute her. So finden sie, was sie suchen, ohne das Organigramm zu kennen.',
-          projekt: 'lalden'
+          projekt: 'lalden',
+          suche: ['web', 'ux/ui']
         },
         {
           label: 'Beteiligte einbinden',
           titel: 'Alle früh an Bord.',
           text: 'Behörde, Verwaltung, Bevölkerung: Wir binden die Beteiligten früh ein, damit das Ergebnis getragen wird.',
-          projekt: 'lalden'
+          projekt: 'lalden',
+          suche: ['strategie', 'kommunikation']
         },
         {
           label: 'Mehrere Sprachen',
           titel: 'Eine Botschaft, mehrere Sprachen.',
           text: 'Wir planen mehrsprachige Kommunikation von Anfang an mit, damit keine Sprache zur Fussnote wird.',
-          projekt: 'lalden'
+          projekt: 'lalden',
+          suche: ['kommunikation', 'kampagne']
         }
       ]
     },
     {
       id: 'anderes',
       label: 'Etwas anderes',
+      branche: [],
       frage: 'Dann frage ich andersrum: Was ist dir an einer Agentur am wichtigsten?',
       antworten: [
         {
           label: 'Jemand denkt mit',
           titel: 'Wir fragen nach.',
           text: 'Wir wollen zuerst verstehen, was du erreichen willst. Manchmal ist die Lösung dann eine andere als die, mit der du gekommen bist.',
-          projekt: 'kauwerk'
+          projekt: 'kauwerk',
+          suche: ['strategie', 'positionierung']
         },
         {
           label: 'Ein klarer Preis',
           titel: 'Du weisst vorher, was es kostet.',
           text: 'Du bekommst ein Angebot, das du verstehst, bevor wir anfangen. Ändert sich etwas, reden wir zuerst darüber.',
-          projekt: 'gianni'
+          projekt: 'gianni',
+          suche: ['branding', 'corporate design']
         },
         {
           label: 'Direkter Kontakt',
           titel: 'Du redest mit Menschen.',
           text: 'Du bekommst eine Ansprechperson, die dein Projekt kennt. Fragen klärst du direkt mit ihr.',
-          projekt: 'kauwerk'
+          projekt: 'kauwerk',
+          suche: []
         },
         {
           label: 'Mehr Sichtbarkeit',
           titel: 'Gesehen und wiedererkannt werden.',
           text: 'Wir schauen, wo deine Kundschaft unterwegs ist, und sorgen dafür, dass du dort wiedererkannt wirst.',
-          projekt: 'gianni'
+          projekt: 'gianni',
+          suche: ['kampagne', 'digital marketing', 'social media']
         }
       ]
     }

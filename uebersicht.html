@@ -37,7 +37,9 @@
     tr:last-child td { border-bottom: 0; }
     td.knopf { font-weight: 700; width: 19%; }
     td.titel { font-weight: 700; width: 22%; }
-    td.projekt { width: 19%; white-space: nowrap; }
+    td.projekt { width: 15%; }
+    td.website { width: 22%; font-size: 13.5px; }
+    td.website small { display: block; color: var(--grau); }
     .marke { display: inline-block; padding: 2px 7px; background: var(--limette); font-weight: 700; }
     .fehler { background: var(--warnung); }
     .meldungen { margin: 20px 0 0; padding: 14px 18px; border: 2px solid var(--tinte); background: #fffffa; }
@@ -52,6 +54,7 @@
   <p class="zahl"><a href="index.html">← zur Testseite</a></p>
   <h1>Alle Kombinationen</h1>
   <p class="hinweis">Diese Seite liest <code>src/inhalte.js</code> und zeigt, was Berta nach welchen zwei Klicks sagt. Nach einer Änderung einfach neu laden.</p>
+  <p class="hinweis">Die Spalte «Dazu von der Website» zeigt, welche weiteren Projekte Berta mit den Stichwörtern aus <code>branche</code> und <code>suche</code> findet. Grundlage ist hier der Schnappschuss vom <span id="stand"></span>. Auf der Website selbst liest Berta die Projekte live.</p>
 
   <div id="meldungen"></div>
 
@@ -63,6 +66,8 @@
 </main>
 
 <script src="src/inhalte.js"></script>
+<script src="src/projektsuche.js"></script>
+<script src="src/website-projekte.js"></script>
 <script>
 (function () {
   var daten = window.BERTA_INHALTE;
@@ -76,6 +81,10 @@
     });
     return knoten;
   }
+
+  var websiteListe = window.BertaProjektsuche.ausSchnappschuss(window.BERTA_WEBSITE_PROJEKTE, ein.projekteAdresse);
+  var websiteKonfig = ein.websiteProjekte || {};
+  document.getElementById('stand').textContent = window.BERTA_WEBSITE_PROJEKTE.stand.split('-').reverse().join('.');
 
   var meldungen = [];
   var zaehler = {};
@@ -92,7 +101,7 @@
     }
 
     var tabelle = h('table', {}, [
-      h('tr', {}, [h('th', {}, ['Knopf']), h('th', {}, ['Titel']), h('th', {}, ['Text']), h('th', {}, ['Projekt'])])
+      h('tr', {}, [h('th', {}, ['Knopf']), h('th', {}, ['Titel']), h('th', {}, ['Text']), h('th', {}, ['Projekt']), h('th', {}, ['Dazu von der Website'])])
     ]);
 
     profil.antworten.forEach(function (antwort) {
@@ -101,8 +110,16 @@
         h('td', { class: 'knopf' }, [antwort.label || '–']),
         h('td', { class: 'titel' }, [antwort.titel || '–']),
         h('td', {}, [antwort.text || '–']),
-        h('td', { class: 'projekt' }, [projekt ? projekt.name : '«' + antwort.projekt + '» gibt es nicht'])
+        h('td', { class: 'projekt' }, [projekt ? projekt.name : '«' + antwort.projekt + '» gibt es nicht']),
+        h('td', { class: 'website' }, window.BertaProjektsuche.finde(websiteListe, profil, antwort, {
+          ohne: projekt ? projekt.pfad : '',
+          anzahlDurchsuchen: websiteKonfig.anzahlDurchsuchen,
+          anzahlZeigen: websiteKonfig.anzahlZeigen
+        }).map(function (fund) {
+          return h('div', {}, [fund.projekt.name, h('small', {}, ['gefunden über: ' + fund.treffer.join(', ')])]);
+        }))
       ]);
+      if (!zeile.lastChild.childNodes.length) zeile.lastChild.textContent = '–';
       if (!projekt) {
         zeile.className = 'fehler';
         meldungen.push('«' + profil.label + ' → ' + antwort.label + '» zeigt auf das Projekt «' + antwort.projekt + '», das es in der Liste nicht gibt.');
@@ -137,6 +154,9 @@
     ]);
     if (!zaehler[id]) zeile.className = 'fehler';
     projektTabelle.appendChild(zeile);
+    if (projekt.pfad && !websiteListe.some(function (w) { return w.pfad === projekt.pfad; })) {
+      meldungen.push('Projekt «' + id + '»: Der Pfad «' + projekt.pfad + '» steht nicht im Schnappschuss der Website. Link prüfen.');
+    }
     ['name', 'kategorie', 'pfad', 'geschichte'].forEach(function (feld) {
       if (!projekt[feld]) meldungen.push('Projekt «' + id + '»: Feld «' + feld + '» fehlt.');
     });

@@ -9,6 +9,7 @@
  * Diese Datei steuert das Verhalten und das Aussehen des Fensters.
  *   - Inhalte (Fragen, Antworten, Projekte):  inhalte.js
  *   - Bertas Bild (Original, unverändert):    ../assets/berta.webp
+ *   - Suche in den Projekten der Website:     projektsuche.js
  */
 (function () {
   'use strict';
@@ -71,6 +72,30 @@
 
   function gemerkt(schluessel) {
     try { return window.sessionStorage.getItem(schluessel); } catch (fehler) { return null; }
+  }
+
+  // «Gianni Gelateria» → «GG»
+  function kuerzel(name) {
+    return String(name).replace(/[^A-Za-zÄÖÜäöü ]/g, '').split(' ').filter(Boolean)
+      .slice(0, 2).map(function (wort) { return wort.charAt(0).toUpperCase(); }).join('');
+  }
+
+  // Setzt ein Bild ins Feld, sobald es geladen ist. Bis dahin bleibt stehen,
+  // was im Feld ist (die Anfangsbuchstaben).
+  function ladeBild(feld, src, beiFehler) {
+    if (!src) {
+      if (beiFehler) beiFehler();
+      return;
+    }
+    var bild = h('img', { alt: '' });
+    bild.addEventListener('load', function () {
+      feld.textContent = '';
+      feld.appendChild(bild);
+    });
+    bild.addEventListener('error', function () {
+      if (beiFehler) beiFehler();
+    });
+    bild.src = src;
   }
 
   function zufall(liste) {
@@ -231,6 +256,19 @@
     '.projektlink:hover { background: var(--berta-limette); }',
     '.aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; }',
 
+    /* ---- Weitere Projekte von der Website ---- */
+    '.weitere { margin-top: 20px; }',
+    '.weitere .marke { margin-bottom: 6px; }',
+    '.zeile { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--berta-linie); text-decoration: none; }',
+    '.zeile:last-child { border-bottom: 1px solid var(--berta-linie); }',
+    '.zeile:hover { background: var(--berta-limette); }',
+    '.kleinbild { width: 52px; height: 42px; background: var(--berta-tinte); color: var(--berta-gruen); display: grid; place-items: center; font-family: var(--berta-schrift-mono); font-size: 13px; overflow: hidden; }',
+    '.kleinbild img { width: 100%; height: 100%; object-fit: cover; display: block; }',
+    '.zeilentext strong { display: block; font-family: var(--berta-schrift-titel); font-weight: 800; font-size: 15px; line-height: 1.2; }',
+    '.zeilentext span { display: block; margin-top: 1px; font-size: 12.5px; line-height: 1.3; color: var(--berta-grau); }',
+    '.zeile:hover .zeilentext span { color: var(--berta-tinte); }',
+    '.pfeil { font-weight: 700; padding-right: 6px; }',
+
     /* ---- Fuss ---- */
     '.fuss { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 16px; border-top: 1px solid var(--berta-linie); min-height: 44px; }',
     '.fortschritt { display: inline-flex; gap: 4px; }',
@@ -257,7 +295,7 @@
     '@media (prefers-reduced-motion: no-preference) {',
     '  .fenster { animation: berta-auf 0.24s cubic-bezier(0.2, 0.8, 0.3, 1); transform-origin: 100% 0; }',
     '  .einladung { animation: berta-blase 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2); transform-origin: 100% 100%; }',
-    '  .inhalt > * { animation: berta-rein 0.26s ease both; }',
+    '  .inhalt > *, .weitere > * { animation: berta-rein 0.26s ease both; }',
     '  .figur-bild img { animation: berta-bild-atmen 3.6s ease-in-out infinite; }',
     '  .knopf:hover .figur-bild:not([data-bewegung]) { transform: translateY(-3px); transition: transform 0.2s ease; }',
     '  .figur-bild[data-bewegung="huepfen"] { animation: berta-bild-huepfen 0.46s cubic-bezier(0.3, 0.7, 0.4, 1) 1; }',
@@ -350,6 +388,28 @@
     var huelle = h('div', { class: 'berta' }, [reihe, fenster]);
     wurzel.appendChild(huelle);
 
+    /* ---- Projekte von der Website ---- */
+
+    var websiteKonfig = ein.websiteProjekte && ein.websiteProjekte.aktiv ? ein.websiteProjekte : null;
+    var websiteAbruf = null;
+
+    // Holt die Projektliste einmal pro Seitenaufruf, beim ersten Öffnen.
+    function holeWebsiteProjekte() {
+      if (!websiteKonfig) return Promise.resolve({ liste: [], quelle: 'keine' });
+      if (!websiteAbruf) {
+        var sucheDa = window.BertaProjektsuche ? Promise.resolve() : ladeSkript('projektsuche.js');
+        websiteAbruf = sucheDa.then(function () {
+          return window.BertaProjektsuche.lade(websiteKonfig, ein.projekteAdresse, function () {
+            var da = window.BERTA_WEBSITE_PROJEKTE ? Promise.resolve() : ladeSkript('website-projekte.js');
+            return da.then(function () { return window.BERTA_WEBSITE_PROJEKTE; });
+          });
+        }).catch(function () {
+          return { liste: [], quelle: 'keine' };
+        });
+      }
+      return websiteAbruf;
+    }
+
     /* ---- Meldungen nach aussen (für Auswertung) ---- */
 
     function melde(name, daten) {
@@ -392,6 +452,7 @@
     function oeffne() {
       if (zustand.offen) return;
       beruehrt = true;
+      holeWebsiteProjekte();
       gleite(function () {
         zustand.offen = true;
         einladung.hidden = true;
@@ -551,17 +612,14 @@
       var projekt = inhalte.projekte[id];
       if (!projekt) return null;
 
-      var kuerzel = projekt.name.replace(/[^A-Za-zÄÖÜäöü ]/g, '').split(' ').filter(Boolean)
-        .slice(0, 2).map(function (wort) { return wort.charAt(0).toUpperCase(); }).join('');
-      var bildFeld = h('div', { class: 'projektbild', 'aria-hidden': 'true' }, [kuerzel]);
-      if (ein.bilderOrdner) {
-        var bild = h('img', { alt: '', loading: 'lazy' });
-        bild.addEventListener('load', function () {
-          bildFeld.textContent = '';
-          bildFeld.appendChild(bild);
+      var bildFeld = h('div', { class: 'projektbild', 'aria-hidden': 'true' }, [kuerzel(projekt.name)]);
+      var vonWebsite = function () {
+        holeWebsiteProjekte().then(function (ergebnis) {
+          var gleiches = ergebnis.liste.filter(function (p) { return p.pfad === projekt.pfad; })[0];
+          if (gleiches) ladeBild(bildFeld, gleiches.bild);
         });
-        bild.src = adresse(ein.bilderOrdner + id + (ein.bilderEndung || '.webp'));
-      }
+      };
+      ladeBild(bildFeld, ein.bilderOrdner ? adresse(ein.bilderOrdner + id + (ein.bilderEndung || '.webp')) : '', vonWebsite);
 
       return h('article', { class: 'projekt' }, [
         bildFeld,
@@ -578,6 +636,51 @@
           onclick: function () { melde('projekt', auswahl()); }
         }, [txt.projektAnsehen + ' →']) : null
       ]);
+    }
+
+    // Füllt das Feld unter dem Match mit weiteren Projekten von der Website
+    function fuelleWeitere(feld, profil, antwort) {
+      if (!websiteKonfig) return;
+      holeWebsiteProjekte().then(function (ergebnis) {
+        if (zustand.schritt !== 'match' || zustand.antwort !== antwort || !window.BertaProjektsuche) return;
+        var gezeigt = inhalte.projekte[antwort.projekt];
+        var funde = window.BertaProjektsuche.finde(ergebnis.liste, profil, antwort, {
+          ohne: gezeigt ? gezeigt.pfad : '',
+          anzahlDurchsuchen: websiteKonfig.anzahlDurchsuchen,
+          anzahlZeigen: websiteKonfig.anzahlZeigen
+        });
+        if (!funde.length) return;
+
+        feld.appendChild(h('p', { class: 'marke' }, [txt.weitereProjekte]));
+        funde.forEach(function (fund) {
+          var projekt = fund.projekt;
+          var kleinbild = h('span', { class: 'kleinbild', 'aria-hidden': 'true' }, [kuerzel(projekt.name)]);
+          ladeBild(kleinbild, projekt.bild);
+          feld.appendChild(h('a', {
+            class: 'zeile', href: projekt.adresse, target: '_blank', rel: 'noopener',
+            onclick: function () {
+              var daten = auswahl();
+              daten.projekt = projekt.pfad;
+              daten.projektName = projekt.name;
+              daten.vonWebsite = true;
+              melde('projekt', daten);
+            }
+          }, [
+            kleinbild,
+            h('span', { class: 'zeilentext' }, [
+              h('strong', {}, [projekt.name]),
+              projekt.untertitel ? h('span', {}, [projekt.untertitel]) : null
+            ]),
+            h('span', { class: 'pfeil', 'aria-hidden': 'true' }, ['→'])
+          ]));
+        });
+        feld.hidden = false;
+
+        var daten = auswahl();
+        daten.weitere = funde.map(function (fund) { return fund.projekt.pfad; });
+        daten.quelle = ergebnis.quelle;
+        melde('weitere', daten);
+      });
     }
 
     function mailAdresse() {
@@ -626,6 +729,9 @@
             onclick: function () { melde('kontaktseite', auswahl()); }
           }, [txt.kontaktLink]) : null
         ]));
+        var weitere = h('section', { class: 'weitere', hidden: true });
+        teile.push(weitere);
+        fuelleWeitere(weitere, zustand.profil, zustand.antwort);
       }
 
       inhalt.textContent = '';
