@@ -16,7 +16,10 @@
 
   if (window.Berta) return;
 
-  var skript = document.currentScript;
+  // Ordner, in dem diese Datei liegt. Von dort lädt Berta den Rest nach.
+  // Manche Frameworks (z. B. next/script) fügen das Skript nachträglich ein,
+  // darum sucht Berta es notfalls im Dokument.
+  var skript = document.currentScript || document.querySelector('script[src*="berta.js"]');
   var basis = skript && skript.src ? skript.src.replace(/[^/]*$/, '') : '';
 
   /* ------------------------------------------------------------------ */
@@ -290,6 +293,11 @@
     '  .titel { font-size: 21px; }',
     '}',
     '@media (max-width: 340px) { .antworten { grid-template-columns: 1fr; } }',
+    /* Einstellung «mobil»: 'aus' blendet Berta auf dem Handy aus, 'ohneEinladung' macht sie dort kleiner */
+    '@media (max-width: 480px) {',
+    '  :host([data-mobil="aus"]) { display: none; }',
+    '  :host([data-mobil="ohneEinladung"]) .berta:not([data-offen]) .knopf { transform: scale(0.82); transform-origin: 100% 100%; }',
+    '}',
 
     /* ---- Bewegung ---- */
     '@media (prefers-reduced-motion: no-preference) {',
@@ -339,7 +347,14 @@
     var denkUhr = null;
     var beruehrt = false;
 
+    // Verhalten auf dem Handy (bis 480 Pixel Breite): 'ohneEinladung', 'voll' oder 'aus'
+    var mobil = ein.mobil === 'aus' || ein.mobil === 'voll' ? ein.mobil : 'ohneEinladung';
+    function istHandy() {
+      return !!(window.matchMedia && window.matchMedia('(max-width: 480px)').matches);
+    }
+
     var wirt = document.createElement('berta-bot');
+    wirt.setAttribute('data-mobil', mobil);
     var wurzel = wirt.attachShadow({ mode: 'open' });
     wurzel.appendChild(h('style', {}, [STIL]));
 
@@ -776,6 +791,7 @@
     if (!gemerkt('berta-einladung-weg') && ein.einladungNachMs >= 0) {
       setTimeout(function () {
         if (beruehrt || zustand.offen) return;
+        if (mobil !== 'voll' && istHandy()) return;
         einladung.hidden = false;
         figur.bewege('wackeln');
         melde('einladung');

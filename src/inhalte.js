@@ -31,6 +31,12 @@ window.BERTA_INHALTE = {
     begruessungKnopf: 'Finden wir’s raus',
     einladungNachMs: 2000,
 
+    // Berta auf dem Handy (Bildschirme bis 480 Pixel Breite):
+    //   'ohneEinladung' – Berta ist da, etwas kleiner, die Sprechblase kommt nicht von selbst
+    //   'voll'          – wie am Computer, mit Sprechblase
+    //   'aus'           – Berta erscheint auf dem Handy gar nicht
+    mobil: 'ohneEinladung',
+
     // Knopf «Michi schreiben» öffnet ein Mail mit den gewählten Antworten
     kontaktName: 'Michi',
     kontaktMail: 'michael@schnyder-werbung.ch',
@@ -59,7 +65,9 @@ window.BERTA_INHALTE = {
     // Profil) und «suche» (bei der Antwort), siehe weiter unten.
     websiteProjekte: {
       aktiv: true,
-      seite: 'https://schnyder-werbung.ch/projekte',
+      // Ohne Domain: Berta fragt die Übersicht der Seite ab, auf der sie läuft.
+      // Das klappt auf der Website, auf Staging und lokal gleichermassen.
+      seite: '/projekte',
       anzahlDurchsuchen: 0, // 0 = alle Projekte. 12 = nur die zwölf obersten.
       anzahlZeigen: 2
     }

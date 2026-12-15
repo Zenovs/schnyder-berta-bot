@@ -36,7 +36,7 @@ Nach einer Änderung `uebersicht.html` neu laden. Steht oben «Alles vollständi
 
 ## Projekte von der Website
 
-Unter dem Match zeigt Berta unter «Passt auch dazu» bis zu zwei weitere Projekte. Die holt sie direkt aus der Projektübersicht der Website (`schnyder-werbung.ch/projekte`). Ein neues Projekt auf der Website kennt Berta also sofort, ohne dass es hier jemand nachträgt.
+Unter dem Match zeigt Berta unter «Passt auch dazu» bis zu zwei weitere Projekte. Die holt sie direkt aus der Projektübersicht der Website (`/projekte` auf der Seite, auf der sie läuft). Ein neues Projekt auf der Website kennt Berta also sofort, ohne dass es hier jemand nachträgt.
 
 So sucht sie:
 
@@ -118,7 +118,7 @@ Berta selbst speichert nichts über Besucherinnen und Besucher. Sie merkt sich n
 - Die Sprechblase kommt nach zwei Sekunden (`einladungNachMs` in `inhalte.js`). Wer sie schliesst, sieht sie in dieser Sitzung nicht mehr.
 - Alles ist mit der Tastatur bedienbar. `Esc` schliesst das Fenster.
 - Wer im Betriebssystem «Bewegung reduzieren» eingestellt hat, sieht keine Animationen.
-- Auf dem Handy nimmt das Fenster die ganze Breite ein.
+- Auf dem Handy nimmt das Fenster die ganze Breite ein. Berta ist dort etwas kleiner und die Sprechblase kommt nicht von selbst, weil sie auf dem kleinen Bildschirm zu viel verdeckt. Umstellen lässt sich das mit `mobil` in `src/inhalte.js` (`'ohneEinladung'`, `'voll'` oder `'aus'`).
 
 ## Mitmachen
 
