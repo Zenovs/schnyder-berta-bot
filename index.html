@@ -60,6 +60,9 @@
       cursor: pointer;
     }
     .knopf:hover { background: var(--gruen); }
+    .sprachen { display: flex; align-items: center; gap: 8px; margin-top: 36px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #c4c6bd; }
+    .sprachen button { font: inherit; letter-spacing: inherit; padding: 6px 10px; background: none; color: var(--papier); border: 1px solid #545650; cursor: pointer; }
+    .sprachen button[aria-pressed="true"] { background: var(--gruen); color: var(--tinte); border-color: var(--gruen); }
     .karten { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 32px; }
     .karte { border: 2px solid var(--tinte); padding: 20px; background: #fffffa; }
     .karte h3 { margin: 0 0 8px; font-size: 19px; }
@@ -77,6 +80,12 @@
       <h1>Passen wir <em>zusammen?</em></h1>
       <p>Unten rechts wartet Berta. Zwei Klicks, dann zeigt sie ein Projekt, das zu deinem Vorhaben passt. Eintippen muss niemand etwas.</p>
       <button class="knopf" type="button" data-berta-oeffnen>Match starten</button>
+      <div class="sprachen" role="group" aria-label="Sprache der Seite zum Testen">
+        <span>Sprache testen</span>
+        <button type="button" data-sprache="de-CH" aria-pressed="true">DE</button>
+        <button type="button" data-sprache="fr-CH" aria-pressed="false">FR</button>
+        <button type="button" data-sprache="en" aria-pressed="false">EN</button>
+      </div>
     </div>
   </section>
 
@@ -88,7 +97,7 @@
       <div class="karten">
         <div class="karte">
           <h3>Inhalte ändern</h3>
-          <p>Fragen, Antworten, Texte und Projekte stehen in <code>src/inhalte.js</code>. Mehr braucht es für neue Ideen meist nicht.</p>
+          <p>Fragen, Antworten, Texte und Projekte stehen in <code>src/inhalte.js</code>. Französisch und Englisch liegen in <code>src/sprachen/</code>.</p>
         </div>
         <div class="karte">
           <h3>Alles auf einen Blick</h3>
@@ -103,6 +112,18 @@
     </div>
   </section>
 
+  <script>
+    // Stellt die Sprache der Seite um, so wie es die Website mit <html lang> tut.
+    // Berta merkt das selbst und wechselt mit.
+    document.querySelectorAll('[data-sprache]').forEach(function (knopf) {
+      knopf.addEventListener('click', function () {
+        document.documentElement.lang = knopf.getAttribute('data-sprache');
+        document.querySelectorAll('[data-sprache]').forEach(function (anderer) {
+          anderer.setAttribute('aria-pressed', String(anderer === knopf));
+        });
+      });
+    });
+  </script>
   <script src="src/berta.js" defer></script>
 </body>
 </html>

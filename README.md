@@ -14,7 +14,9 @@ Vorlage war Michis Demo «Passen wir zusammen?». Dieses Repo ist der Nachbau f�
 
 | Datei | Wofür |
 | --- | --- |
-| `src/inhalte.js` | Fragen, Antworten, Texte, Projekte, Kontakt. **Hier wird am meisten gearbeitet.** |
+| `src/inhalte.js` | Fragen, Antworten, Texte, Projekte, Kontakt, auf Deutsch. **Hier wird am meisten gearbeitet.** |
+| `src/sprachen/fr.js`, `en.js` | Dieselben Texte auf Französisch und Englisch. |
+| `src/sprache.js` | Erkennt die Sprache der Seite und legt die Übersetzung über die deutschen Inhalte. |
 | `src/berta.js` | Fenster, Ablauf, Aussehen, Bewegungen. |
 | `src/projektsuche.js` | Liest die Projektübersicht der Website und sucht passende Projekte. |
 | `src/website-projekte.js` | Schnappschuss der Website-Projekte, nur für Testseite und Übersicht. |
@@ -33,6 +35,20 @@ Alles steht in `src/inhalte.js`, mit Erklärungen direkt in der Datei.
 - **Projekte** stehen unter `projekte`. Bei einer Antwort steht nur der Kurzname, z. B. `projekt: 'novoglace'`.
 
 Nach einer Änderung `uebersicht.html` neu laden. Steht oben «Alles vollständig», passt es.
+
+## Sprachen
+
+Berta spricht Deutsch, Französisch und Englisch. Sie erkennt die Sprache der Seite selbst: zuerst aus `<html lang="fr-CH">`, sonst aus der Adresse (`/fr/…`, `/en/…`). Wechselt die Seite die Sprache, ohne neu zu laden, wechselt Berta mit. Auf allen anderen Seiten, auch auf Walliserdeutsch (`/gsw`), spricht sie Deutsch.
+
+- Die deutschen Texte stehen in `src/inhalte.js`, die Übersetzungen in `src/sprachen/fr.js` und `src/sprachen/en.js`.
+- In den Sprachdateien stehen nur Texte. Welche Antwort zu welchem Projekt gehört und wonach Berta sucht, steht einmal in `inhalte.js` und gilt für alle Sprachen.
+- Jede Antwort hat eine `id`. Über sie findet Berta die Übersetzung. Wer eine Antwort hinzufügt, gibt ihr eine `id` und ergänzt die Texte in beiden Sprachdateien.
+- Fehlt eine Übersetzung, zeigt Berta an dieser Stelle den deutschen Text. `uebersicht.html` hat oben einen Sprachumschalter und listet auf, was fehlt.
+- Links zu Projekten und zur Kontaktseite führen in die Sprache der Seite (`/fr/projekte/…`).
+- «Passt auch dazu»: Gesucht wird immer in der deutschen Projektübersicht, weil die Stichwörter deutsch sind. Titel und Link zeigt Berta aus der Übersicht der jeweiligen Sprache.
+- Eine weitere Sprache: in `inhalte.js` unter `sprachen` eintragen (mit dem Teil der Adresse, z. B. `it: { pfad: '/it' }`) und eine Datei `src/sprachen/it.js` nach dem Muster von `fr.js` anlegen.
+
+Auf der Testseite lässt sich die Sprache mit den Knöpfen DE, FR und EN umstellen.
 
 ## Projekte von der Website
 
@@ -78,7 +94,7 @@ Ein eigener Knopf auf der Seite kann Berta öffnen:
 <button data-berta-oeffnen>Match starten</button>
 ```
 
-Oder per Skript: `Berta.oeffnen()`, `Berta.schliessen()`, `Berta.neuStarten()`.
+Oder per Skript: `Berta.oeffnen()`, `Berta.schliessen()`, `Berta.neuStarten()`, `Berta.setzeSprache('fr')`.
 
 Auf einzelnen Seiten ausblenden: `document.querySelector('berta-bot').hidden = true`.
 
@@ -111,7 +127,9 @@ document.addEventListener('berta:match', function (ereignis) {
 });
 ```
 
-Ereignisse: `berta:einladung`, `berta:offen`, `berta:profil`, `berta:antwort`, `berta:match`, `berta:weitere`, `berta:projekt`, `berta:kontakt`, `berta:kontaktseite`, `berta:neu`, `berta:zu`.
+Jede Meldung enthält auch die Sprache (`sprache: 'fr'`).
+
+Ereignisse: `berta:einladung`, `berta:offen`, `berta:profil`, `berta:antwort`, `berta:match`, `berta:weitere`, `berta:projekt`, `berta:kontakt`, `berta:kontaktseite`, `berta:neu`, `berta:zu`, `berta:sprache`.
 
 Berta selbst speichert nichts über Besucherinnen und Besucher. Sie merkt sich nur für die laufende Sitzung, ob die Sprechblase weggeklickt wurde.
 
@@ -128,6 +146,7 @@ Ideen kommen in `IDEEN.md` oder als Issue auf GitHub. Kleine Textänderungen in 
 
 ## Offen
 
+- [ ] Französische und englische Texte in `src/sprachen/` von jemandem gegenlesen lassen, der die Sprache als Muttersprache spricht.
 - [ ] Texte in `src/inhalte.js` gegenlesen. Die Zuordnung der Projekte stammt aus Michis Demo, Titel und Antworttexte sind neu geschrieben und ein Vorschlag.
 - [ ] Stichwörter (`branche`, `suche`) in `src/inhalte.js` schärfen: In `uebersicht.html` nachsehen, ob die gefundenen Projekte passen.
 - [ ] «Aletsch Arena» kommt in keiner Kombination vor. «Verband & Verein», «Gemeinde & Institution» und «Hotel & Tourismus» zeigen bei allen vier Antworten dasselbe Projekt.

@@ -9,6 +9,10 @@
  *   - beim Profil unter «branche»  (Wörter im Projekttitel, z. B. 'gemeinde')
  *   - bei der Antwort unter «suche» (Stichwörter wie 'employer branding')
  *
+ * Gesucht wird immer in der deutschen Übersicht, weil die Stichwörter deutsch
+ * sind. Auf französischen und englischen Seiten holt Berta zusätzlich die
+ * Übersicht dieser Sprache und zeigt Titel und Link von dort an.
+ *
  * Erreicht Berta die Website nicht (z. B. auf der Testseite), nimmt sie den
  * Schnappschuss aus website-projekte.js.
  */
@@ -25,7 +29,8 @@
 
   // «Holzbau AG – Positionierung & Kampagnen» → Name und Untertitel
   function eintrag(pfad, titel, tags, adresse, bild, rang) {
-    var ganz = String(titel || '').replace(/\s+/g, ' ').trim();
+    // Führende «#» sind Überbleibsel aus dem CMS und gehören nicht zum Titel
+    var ganz = String(titel || '').replace(/\s+/g, ' ').trim().replace(/^#+\s*/, '');
     var teile = ganz.split(/\s[–—-]\s/);
     return {
       pfad: pfad,
@@ -85,9 +90,29 @@
     return liste;
   }
 
-  function ausSchnappschuss(schnappschuss, projekteAdresse) {
+  // Hängt an jedes Projekt, was in der gewählten Sprache angezeigt wird
+  function verbinde(liste, uebersetzt) {
+    var nachPfad = {};
+    uebersetzt.forEach(function (projekt) { nachPfad[projekt.pfad] = projekt; });
+    liste.forEach(function (projekt) {
+      var anderes = nachPfad[projekt.pfad];
+      if (anderes) {
+        projekt.anzeige = { name: anderes.name, untertitel: anderes.untertitel, adresse: anderes.adresse };
+      }
+    });
+    return liste;
+  }
+
+  // «projekteAdresse» ist die Adresse der Projektseiten in der gewählten Sprache
+  function ausSchnappschuss(schnappschuss, projekteAdresse, sprache) {
     return ((schnappschuss && schnappschuss.projekte) || []).map(function (p, rang) {
-      return eintrag(p.pfad, p.titel, p.tags, projekteAdresse + p.pfad, '', rang);
+      var projekt = eintrag(p.pfad, p.titel, p.tags, projekteAdresse + p.pfad, '', rang);
+      var titel = p.uebersetzt && sprache ? p.uebersetzt[sprache] : '';
+      if (titel) {
+        var anderes = eintrag(p.pfad, titel, [], projekt.adresse, '', rang);
+        projekt.anzeige = { name: anderes.name, untertitel: anderes.untertitel, adresse: anderes.adresse };
+      }
+      return projekt;
     });
   }
 
@@ -124,25 +149,27 @@
     }).slice(0, opt.anzahlZeigen || 2);
   }
 
-  function ausSpeicher() {
+  function ausSpeicher(schluessel) {
     try {
-      var roh = JSON.parse(window.sessionStorage.getItem(SPEICHER) || 'null');
+      var roh = JSON.parse(window.sessionStorage.getItem(schluessel) || 'null');
       if (roh && Date.now() - roh.zeit < FRISCH_MS && roh.liste && roh.liste.length) return roh.liste;
     } catch (fehler) { /* egal */ }
     return null;
   }
 
-  function inSpeicher(liste) {
+  function inSpeicher(schluessel, liste) {
     try {
-      window.sessionStorage.setItem(SPEICHER, JSON.stringify({ zeit: Date.now(), liste: liste }));
+      window.sessionStorage.setItem(schluessel, JSON.stringify({ zeit: Date.now(), liste: liste }));
     } catch (fehler) { /* egal */ }
   }
 
+  // Adresse der Übersicht, mit dem Sprachteil davor ('' oder '/fr').
   // Läuft Berta auf der Website selbst, fragt sie die Seite über die eigene
   // Adresse ab. Das vermeidet Ärger mit «www» und ohne «www».
-  function abrufAdresse(seite) {
+  function abrufAdresse(seite, sprachPfad) {
     try {
       var ziel = new URL(seite, window.location.href);
+      ziel.pathname = (sprachPfad || '') + ziel.pathname;
       var ohneWww = function (host) { return host.replace(/^www\./, ''); };
       if (ohneWww(ziel.hostname) === ohneWww(window.location.hostname)) {
         return window.location.origin + ziel.pathname;
@@ -153,38 +180,56 @@
     }
   }
 
-  // Holt die Projekte: zuerst von der Website, sonst aus dem Schnappschuss.
-  // Antwort: { liste: [...], quelle: 'website' | 'schnappschuss' | 'keine' }
-  function lade(konfig, projekteAdresse, holeSchnappschuss) {
-    var gespeichert = ausSpeicher();
-    if (gespeichert) return Promise.resolve({ liste: gespeichert, quelle: 'website' });
-
-    var adresse = abrufAdresse(konfig.seite);
+  function holeSeite(adresse) {
     var abbruch = window.AbortController ? new AbortController() : null;
     var uhr = abbruch ? setTimeout(function () { abbruch.abort(); }, WARTEZEIT_MS) : null;
-
+    var fertig = function () { if (uhr) clearTimeout(uhr); };
     return window.fetch(adresse, { credentials: 'omit', signal: abbruch ? abbruch.signal : undefined })
       .then(function (antwort) {
         if (!antwort.ok) throw new Error('Status ' + antwort.status);
         return antwort.text();
       })
       .then(function (html) {
+        fertig();
         var liste = lies(html, adresse);
         if (!liste.length) throw new Error('keine Projekte gefunden');
-        inSpeicher(liste);
+        return liste;
+      }, function (fehler) {
+        fertig();
+        throw fehler;
+      });
+  }
+
+  // Holt die Projekte: zuerst von der Website, sonst aus dem Schnappschuss.
+  // «ort» sagt, wo Berta gerade ist:
+  //   { sprache: 'fr', pfad: '/fr', projekteAdresse: 'https://…/fr/projekte/' }
+  // Antwort: { liste: [...], quelle: 'website' | 'schnappschuss' | 'keine' }
+  function lade(konfig, ort, holeSchnappschuss) {
+    var wo = ort || {};
+    var sprachPfad = wo.pfad || '';
+    var schluessel = SPEICHER + (sprachPfad ? '-' + wo.sprache : '');
+    var gespeichert = ausSpeicher(schluessel);
+    if (gespeichert) return Promise.resolve({ liste: gespeichert, quelle: 'website' });
+
+    var abrufe = [holeSeite(abrufAdresse(konfig.seite, ''))];
+    if (sprachPfad) {
+      // Klappt die Übersicht der Sprache nicht, bleiben die deutschen Titel
+      abrufe.push(holeSeite(abrufAdresse(konfig.seite, sprachPfad)).catch(function () { return []; }));
+    }
+
+    return Promise.all(abrufe)
+      .then(function (listen) {
+        var liste = listen[1] ? verbinde(listen[0], listen[1]) : listen[0];
+        inSpeicher(schluessel, liste);
         return { liste: liste, quelle: 'website' };
       })
       .catch(function () {
         return Promise.resolve(holeSchnappschuss ? holeSchnappschuss() : null).then(function (schnappschuss) {
-          var liste = ausSchnappschuss(schnappschuss, projekteAdresse);
+          var liste = ausSchnappschuss(schnappschuss, wo.projekteAdresse || '', wo.sprache);
           return { liste: liste, quelle: liste.length ? 'schnappschuss' : 'keine' };
         }).catch(function () {
           return { liste: [], quelle: 'keine' };
         });
-      })
-      .then(function (ergebnis) {
-        if (uhr) clearTimeout(uhr);
-        return ergebnis;
       });
   }
 

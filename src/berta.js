@@ -7,7 +7,9 @@
  * Einbau:  <script src="…/src/berta.js" defer></script>
  *
  * Diese Datei steuert das Verhalten und das Aussehen des Fensters.
- *   - Inhalte (Fragen, Antworten, Projekte):  inhalte.js
+ *   - Inhalte (Fragen, Antworten, Projekte):  inhalte.js (deutsch)
+ *   - Französisch und Englisch:               sprachen/fr.js, sprachen/en.js
+ *   - Erkennen und Wechseln der Sprache:      sprache.js
  *   - Bertas Bild (Original, unverändert):    ../assets/berta.webp
  *   - Suche in den Projekten der Website:     projektsuche.js
  */
@@ -336,7 +338,13 @@
   /* Das Widget                                                         */
   /* ------------------------------------------------------------------ */
 
-  function baue(inhalte, figur) {
+  function baue(basis, figur) {
+    // «basis» sind die deutschen Inhalte. «inhalte» ist dasselbe in der Sprache
+    // der Seite und wird beim Sprachwechsel neu gebildet.
+    var Sprache = window.BertaSprache;
+    var festeSprache = null;
+    var sprache = Sprache.erkenne(basis.einstellungen);
+    var inhalte = Sprache.uebersetze(basis, (window.BERTA_SPRACHEN || {})[sprache]);
     var ein = inhalte.einstellungen;
     var txt = inhalte.texte;
 
@@ -362,16 +370,16 @@
 
     /* ---- Gerüst ---- */
 
-    var einladung = h('aside', { class: 'einladung', 'aria-label': 'Einladung von ' + ein.name, hidden: true }, [
-      h('button', { class: 'weg', type: 'button', 'aria-label': 'Einladung schliessen', onclick: einladungWeg }, ['×']),
-      h('p', { class: 'wer' }, [ein.name + ' · ' + ein.rolle]),
-      h('p', { class: 'was' }, [ein.begruessung]),
-      h('button', { class: 'haupt', type: 'button', onclick: function () { oeffne(); } }, [ein.begruessungKnopf])
+    var einladungWeg_ = h('button', { class: 'weg', type: 'button', onclick: einladungWeg }, ['×']);
+    var einladungWer = h('p', { class: 'wer' });
+    var einladungWas = h('p', { class: 'was' });
+    var einladungKnopf = h('button', { class: 'haupt', type: 'button', onclick: function () { oeffne(); } });
+    var einladung = h('aside', { class: 'einladung', hidden: true }, [
+      einladungWeg_, einladungWer, einladungWas, einladungKnopf
     ]);
 
     var knopf = h('button', {
-      class: 'knopf', type: 'button',
-      'aria-label': txt.oeffnen, 'aria-expanded': 'false',
+      class: 'knopf', type: 'button', 'aria-expanded': 'false',
       onclick: schafGeklickt
     }, [h('span', { class: 'scheibe' })]);
     knopf.appendChild(figur.el);
@@ -382,7 +390,8 @@
     var titel = h('h2', { class: 'titel', id: 'berta-titel', tabindex: '-1' });
     var inhalt = h('div', { class: 'inhalt', 'aria-live': 'polite' });
     var zurueckKnopf = h('button', { class: 'leise', type: 'button', onclick: zurueck });
-    var neuKnopf = h('button', { class: 'leise', type: 'button', onclick: neuStarten }, [txt.neuStarten]);
+    var neuKnopf = h('button', { class: 'leise', type: 'button', onclick: neuStarten });
+    var zuKnopf = h('button', { class: 'zu', type: 'button', onclick: function () { schliesse(true); } }, ['×']);
     var strich1 = h('i');
     var strich2 = h('i');
 
@@ -392,7 +401,7 @@
       h('header', { class: 'kopf' }, [
         schrittZeile,
         titel,
-        h('button', { class: 'zu', type: 'button', 'aria-label': txt.schliessen, onclick: function () { schliesse(true); } }, ['×'])
+        zuKnopf
       ]),
       inhalt,
       h('footer', { class: 'fuss' }, [
@@ -405,18 +414,79 @@
     var huelle = h('div', { class: 'berta' }, [reihe, fenster]);
     wurzel.appendChild(huelle);
 
+    /* ---- Sprache ---- */
+
+    // Setzt alle festen Texte in der aktuellen Sprache
+    function beschrifte() {
+      wirt.setAttribute('lang', sprache);
+      einladung.setAttribute('aria-label', (txt.einladungVon || '').replace('{name}', ein.name));
+      einladungWeg_.setAttribute('aria-label', txt.einladungSchliessen);
+      einladungWer.textContent = ein.name + ' · ' + ein.rolle;
+      einladungWas.textContent = ein.begruessung;
+      einladungKnopf.textContent = ein.begruessungKnopf;
+      knopf.setAttribute('aria-label', zustand.offen ? ein.name : txt.oeffnen);
+      zuKnopf.setAttribute('aria-label', txt.schliessen);
+      neuKnopf.textContent = txt.neuStarten;
+    }
+
+    function ladeSprache(code) {
+      if (code === (basis.einstellungen.standardSprache || 'de')) return Promise.resolve();
+      if ((window.BERTA_SPRACHEN || {})[code]) return Promise.resolve();
+      // Fehlt die Datei, bleibt Berta bei den deutschen Texten
+      return ladeSkript('sprachen/' + code + '.js').catch(function () {});
+    }
+
+    function wechsleSprache(neu) {
+      if (neu === sprache) return;
+      ladeSprache(neu).then(function () {
+        sprache = neu;
+        inhalte = Sprache.uebersetze(basis, (window.BERTA_SPRACHEN || {})[neu]);
+        ein = inhalte.einstellungen;
+        txt = inhalte.texte;
+
+        // Die bisherige Auswahl auf die Texte der neuen Sprache umhängen
+        if (zustand.profil) {
+          var profilId = zustand.profil.id;
+          var antwortId = zustand.antwort ? zustand.antwort.id : null;
+          zustand.profil = inhalte.profile.filter(function (p) { return p.id === profilId; })[0] || null;
+          zustand.antwort = zustand.profil && antwortId
+            ? zustand.profil.antworten.filter(function (a) { return a.id === antwortId; })[0] || null
+            : null;
+        }
+        beschrifte();
+        zeige();
+        melde('sprache', { sprache: sprache });
+      });
+    }
+
+    // Schaut nach, welche Sprache die Seite gerade hat
+    function pruefeSprache() {
+      var neu = festeSprache || Sprache.erkenne(basis.einstellungen);
+      if (neu !== sprache) wechsleSprache(neu);
+    }
+
+    // Adresse auf der Website in der aktuellen Sprache: …/projekte/ → …/fr/projekte/
+    function inSprache(adresseOhne) {
+      return Sprache.mitPfad(adresseOhne, basis.einstellungen, sprache);
+    }
+
     /* ---- Projekte von der Website ---- */
 
     var websiteKonfig = ein.websiteProjekte && ein.websiteProjekte.aktiv ? ein.websiteProjekte : null;
-    var websiteAbruf = null;
+    var websiteAbrufe = {};
 
-    // Holt die Projektliste einmal pro Seitenaufruf, beim ersten Öffnen.
+    // Holt die Projektliste einmal pro Seitenaufruf und Sprache, beim ersten Öffnen.
     function holeWebsiteProjekte() {
       if (!websiteKonfig) return Promise.resolve({ liste: [], quelle: 'keine' });
-      if (!websiteAbruf) {
+      if (!websiteAbrufe[sprache]) {
+        var ort = {
+          sprache: sprache,
+          pfad: Sprache.pfadVon(basis.einstellungen, sprache),
+          projekteAdresse: inSprache(ein.projekteAdresse)
+        };
         var sucheDa = window.BertaProjektsuche ? Promise.resolve() : ladeSkript('projektsuche.js');
-        websiteAbruf = sucheDa.then(function () {
-          return window.BertaProjektsuche.lade(websiteKonfig, ein.projekteAdresse, function () {
+        websiteAbrufe[sprache] = sucheDa.then(function () {
+          return window.BertaProjektsuche.lade(websiteKonfig, ort, function () {
             var da = window.BERTA_WEBSITE_PROJEKTE ? Promise.resolve() : ladeSkript('website-projekte.js');
             return da.then(function () { return window.BERTA_WEBSITE_PROJEKTE; });
           });
@@ -424,7 +494,7 @@
           return { liste: [], quelle: 'keine' };
         });
       }
-      return websiteAbruf;
+      return websiteAbrufe[sprache];
     }
 
     /* ---- Meldungen nach aussen (für Auswertung) ---- */
@@ -438,6 +508,7 @@
     function auswahl() {
       var projektId = zustand.antwort ? zustand.antwort.projekt : null;
       return {
+        sprache: sprache,
         profil: zustand.profil ? zustand.profil.id : null,
         profilLabel: zustand.profil ? zustand.profil.label : null,
         antwort: zustand.antwort ? zustand.antwort.label : null,
@@ -469,6 +540,7 @@
     function oeffne() {
       if (zustand.offen) return;
       beruehrt = true;
+      pruefeSprache();
       holeWebsiteProjekte();
       gleite(function () {
         zustand.offen = true;
@@ -648,7 +720,7 @@
         h('p', { class: 'geschichte' }, [projekt.geschichte]),
         projekt.pfad ? h('a', {
           class: 'projektlink',
-          href: ein.projekteAdresse + projekt.pfad,
+          href: inSprache(ein.projekteAdresse) + projekt.pfad,
           target: '_blank', rel: 'noopener',
           onclick: function () { melde('projekt', auswahl()); }
         }, [txt.projektAnsehen + ' →']) : null
@@ -678,22 +750,24 @@
         feld.appendChild(h('p', { class: 'marke' }, [txt.weitereProjekte]));
         funde.forEach(function (fund) {
           var projekt = fund.projekt;
-          var kleinbild = h('span', { class: 'kleinbild', 'aria-hidden': 'true' }, [kuerzel(projekt.name)]);
+          // Titel und Link in der Sprache der Seite, falls die Website sie liefert
+          var anzeige = projekt.anzeige || projekt;
+          var kleinbild = h('span', { class: 'kleinbild', 'aria-hidden': 'true' }, [kuerzel(anzeige.name)]);
           zeigeProjektbild(kleinbild, projekt.pfad, projekt.bild);
           feld.appendChild(h('a', {
-            class: 'zeile', href: projekt.adresse, target: '_blank', rel: 'noopener',
+            class: 'zeile', href: anzeige.adresse || projekt.adresse, target: '_blank', rel: 'noopener',
             onclick: function () {
               var daten = auswahl();
               daten.projekt = projekt.pfad;
-              daten.projektName = projekt.name;
+              daten.projektName = anzeige.name;
               daten.vonWebsite = true;
               melde('projekt', daten);
             }
           }, [
             kleinbild,
             h('span', { class: 'zeilentext' }, [
-              h('strong', {}, [projekt.name]),
-              projekt.untertitel ? h('span', {}, [projekt.untertitel]) : null
+              h('strong', {}, [anzeige.name]),
+              anzeige.untertitel ? h('span', {}, [anzeige.untertitel]) : null
             ]),
             h('span', { class: 'pfeil', 'aria-hidden': 'true' }, ['→'])
           ]));
@@ -749,7 +823,7 @@
             onclick: function () { melde('kontakt', auswahl()); }
           }, [txt.kontaktKnopf]),
           ein.kontaktSeite ? h('a', {
-            class: 'leise', href: ein.kontaktSeite, target: '_blank', rel: 'noopener',
+            class: 'leise', href: inSprache(ein.kontaktSeite), target: '_blank', rel: 'noopener',
             onclick: function () { melde('kontaktseite', auswahl()); }
           }, [txt.kontaktLink]) : null
         ]));
@@ -788,12 +862,21 @@
     });
 
     document.body.appendChild(wirt);
+    beschrifte();
     zeige();
+
+    // Wechselt die Seite die Sprache (z. B. von /projekte auf /fr/projekte,
+    // ohne neu zu laden), zieht Berta mit.
+    if (window.MutationObserver) {
+      new MutationObserver(pruefeSprache).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    }
+    window.addEventListener('popstate', function () { setTimeout(pruefeSprache, 0); });
 
     if (!gemerkt('berta-einladung-weg') && ein.einladungNachMs >= 0) {
       setTimeout(function () {
         if (beruehrt || zustand.offen) return;
         if (mobil !== 'voll' && istHandy()) return;
+        pruefeSprache();
         einladung.hidden = false;
         figur.bewege('wackeln');
         melde('einladung');
@@ -804,6 +887,12 @@
       oeffnen: oeffne,
       schliessen: function () { schliesse(false); },
       neuStarten: neuStarten,
+      // Sprache von Hand festlegen ('de', 'fr', 'en'). Ohne Angabe gilt wieder die Sprache der Seite.
+      setzeSprache: function (code) {
+        festeSprache = code && (basis.einstellungen.sprachen || {})[code] ? code : null;
+        pruefeSprache();
+      },
+      sprache: function () { return sprache; },
       element: wirt
     };
   }
@@ -816,7 +905,8 @@
   window.Berta = {
     oeffnen: function () { warteschlange.push('oeffnen'); },
     schliessen: function () {},
-    neuStarten: function () {}
+    neuStarten: function () {},
+    setzeSprache: function () {}
   };
 
   function wennBereit(los) {
@@ -828,12 +918,21 @@
   }
 
   function starte() {
-    var inhalteDa = window.BERTA_INHALTE ? Promise.resolve() : ladeSkript('inhalte.js');
-    inhalteDa.then(function () {
+    Promise.all([
+      window.BERTA_INHALTE ? null : ladeSkript('inhalte.js'),
+      window.BertaSprache ? null : ladeSkript('sprache.js')
+    ]).then(function () {
       var inhalte = window.BERTA_INHALTE;
-      var berta = baue(inhalte, bildFigur(adresse(inhalte.einstellungen.schafBild)));
-      window.Berta = berta;
-      if (warteschlange.length) berta.oeffnen();
+      var ein = inhalte.einstellungen;
+      var code = window.BertaSprache.erkenne(ein);
+      var uebersetzungDa = code === (ein.standardSprache || 'de') || (window.BERTA_SPRACHEN || {})[code]
+        ? Promise.resolve()
+        : ladeSkript('sprachen/' + code + '.js').catch(function () {});
+      return uebersetzungDa.then(function () {
+        var berta = baue(inhalte, bildFigur(adresse(ein.schafBild)));
+        window.Berta = berta;
+        if (warteschlange.length) berta.oeffnen();
+      });
     }).catch(function (fehler) {
       if (window.console) console.error(fehler);
     });

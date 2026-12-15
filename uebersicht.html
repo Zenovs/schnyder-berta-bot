@@ -47,6 +47,9 @@
     .meldungen ul { margin: 6px 0 0; padding-left: 20px; }
     .wrap { overflow-x: auto; }
     a { color: inherit; }
+    .sprachwahl { display: flex; gap: 8px; margin: 14px 0 6px; }
+    .sprachwahl a { padding: 5px 12px; border: 2px solid var(--tinte); text-decoration: none; font-weight: 700; background: #fffffa; }
+    .sprachwahl a.aktiv { background: var(--tinte); color: var(--papier); }
   </style>
 </head>
 <body>
@@ -56,6 +59,7 @@
   <p class="hinweis">Diese Seite liest <code>src/inhalte.js</code> und zeigt, was Berta nach welchen zwei Klicks sagt. Nach einer Änderung einfach neu laden.</p>
   <p class="hinweis">Die Spalte «Dazu von der Website» zeigt, welche weiteren Projekte Berta mit den Stichwörtern aus <code>branche</code> und <code>suche</code> findet. Grundlage ist hier der Schnappschuss vom <span id="stand"></span>. Auf der Website selbst liest Berta die Projekte live.</p>
 
+  <nav class="sprachwahl" id="sprachwahl" aria-label="Sprache"></nav>
   <div id="meldungen"></div>
 
   <h2>Projekte</h2>
@@ -66,11 +70,20 @@
 </main>
 
 <script src="src/inhalte.js"></script>
+<script src="src/sprache.js"></script>
+<script src="src/sprachen/fr.js"></script>
+<script src="src/sprachen/en.js"></script>
 <script src="src/projektsuche.js"></script>
 <script src="src/website-projekte.js"></script>
 <script>
 (function () {
-  var daten = window.BERTA_INHALTE;
+  // Sprache aus der Adresse: uebersicht.html?sprache=fr
+  var deutsch = window.BERTA_INHALTE;
+  var sprachen = Object.keys(deutsch.einstellungen.sprachen || { de: {} });
+  var wunsch = (window.location.search.match(/[?&]sprache=([a-z]+)/) || [])[1];
+  var sprache = sprachen.indexOf(wunsch) !== -1 ? wunsch : (deutsch.einstellungen.standardSprache || 'de');
+  var uebersetzung = (window.BERTA_SPRACHEN || {})[sprache];
+  var daten = window.BertaSprache.uebersetze(deutsch, uebersetzung);
   var ein = daten.einstellungen;
 
   function h(tag, attribute, kinder) {
@@ -82,11 +95,26 @@
     return knoten;
   }
 
-  var websiteListe = window.BertaProjektsuche.ausSchnappschuss(window.BERTA_WEBSITE_PROJEKTE, ein.projekteAdresse);
+  var websiteListe = window.BertaProjektsuche.ausSchnappschuss(
+    window.BERTA_WEBSITE_PROJEKTE, window.BertaSprache.mitPfad(ein.projekteAdresse, deutsch.einstellungen, sprache), sprache);
   var websiteKonfig = ein.websiteProjekte || {};
   document.getElementById('stand').textContent = window.BERTA_WEBSITE_PROJEKTE.stand.split('-').reverse().join('.');
 
+  var wahl = document.getElementById('sprachwahl');
+  sprachen.forEach(function (code) {
+    wahl.appendChild(h('a', { href: 'uebersicht.html?sprache=' + code, class: code === sprache ? 'aktiv' : '' }, [code.toUpperCase()]));
+  });
+
   var meldungen = [];
+  if (sprache !== (deutsch.einstellungen.standardSprache || 'de')) {
+    if (!uebersetzung) {
+      meldungen.push('Für «' + sprache + '» gibt es keine Datei src/sprachen/' + sprache + '.js. Berta zeigt dort die deutschen Texte.');
+    } else {
+      window.BertaSprache.fehlende(deutsch, uebersetzung).forEach(function (stelle) {
+        meldungen.push('Übersetzung fehlt (' + sprache + '): ' + stelle);
+      });
+    }
+  }
   var zaehler = {};
   Object.keys(daten.projekte).forEach(function (id) { zaehler[id] = 0; });
 
@@ -116,7 +144,7 @@
           anzahlDurchsuchen: websiteKonfig.anzahlDurchsuchen,
           anzahlZeigen: websiteKonfig.anzahlZeigen
         }).map(function (fund) {
-          return h('div', {}, [fund.projekt.name, h('small', {}, ['gefunden über: ' + fund.treffer.join(', ')])]);
+          return h('div', {}, [(fund.projekt.anzeige || fund.projekt).name, h('small', {}, ['gefunden über: ' + fund.treffer.join(', ')])]);
         }))
       ]);
       if (!zeile.lastChild.childNodes.length) zeile.lastChild.textContent = '–';
@@ -150,7 +178,7 @@
       h('td', {}, [projekt.name]),
       h('td', {}, [projekt.kategorie]),
       h('td', {}, [h('span', { class: zaehler[id] ? 'marke' : '' }, [String(zaehler[id])])]),
-      h('td', {}, [h('a', { href: ein.projekteAdresse + projekt.pfad, target: '_blank', rel: 'noopener' }, ['öffnen'])])
+      h('td', {}, [h('a', { href: window.BertaSprache.mitPfad(ein.projekteAdresse, deutsch.einstellungen, sprache) + projekt.pfad, target: '_blank', rel: 'noopener' }, ['öffnen'])])
     ]);
     if (!zaehler[id]) zeile.className = 'fehler';
     projektTabelle.appendChild(zeile);

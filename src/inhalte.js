@@ -14,6 +14,11 @@
  *   - Nach jedem Eintrag steht ein Komma.
  *   - Bei «projekt» steht der Kurzname eines Projekts aus der Liste «projekte».
  *
+ * Sprachen: Hier stehen die deutschen Texte. Französisch und Englisch liegen
+ * in sprachen/fr.js und sprachen/en.js. Wer hier einen Text ändert oder eine
+ * Antwort hinzufügt, passt dort die Übersetzung an. Jede Antwort hat dafür eine
+ * «id». Fehlt eine Übersetzung, zeigt Berta den deutschen Text.
+ *
  * Kontrolle: uebersicht.html im Browser öffnen. Dort stehen alle Kombinationen
  * und Hinweise, falls etwas fehlt oder ein Kurzname nicht stimmt.
  */
@@ -25,6 +30,16 @@ window.BERTA_INHALTE = {
   einstellungen: {
     name: 'Berta',
     rolle: 'Der Schwarznasenagent',
+
+    // Sprachen. «pfad» ist der Teil der Adresse, den die Website vor die Seiten
+    // dieser Sprache setzt (schnyder-werbung.ch/fr/projekte). Berta erkennt die
+    // Sprache der Seite selbst. Die Texte liegen in sprachen/fr.js und en.js.
+    standardSprache: 'de',
+    sprachen: {
+      de: { pfad: '' },
+      fr: { pfad: '/fr' },
+      en: { pfad: '/en' }
+    },
 
     // Sprechblase, die nach ein paar Sekunden erscheint
     begruessung: 'Und? Denkst du, dass wir zusammenpassen?',
@@ -97,6 +112,8 @@ window.BERTA_INHALTE = {
     spaeter: 'Später',
     neuStarten: 'Neu starten',
     schliessen: 'Schliessen',
+    einladungVon: 'Einladung von {name}',
+    einladungSchliessen: 'Einladung schliessen',
     oeffnen: 'Berta fragen, ob wir zusammenpassen',
 
     // Das sagt Berta, wenn man sie anklickt, während das Fenster offen ist
@@ -181,7 +198,8 @@ window.BERTA_INHALTE = {
   /*    Jedes Profil ist eine Antwort auf Frage 1.                      */
   /*    «frage» ist Bertas Einleitung zu Frage 2.                       */
   /*    «antworten» sind die vier Knöpfe von Frage 2. Jede Antwort hat  */
-  /*    einen Titel, einen Text und ein Projekt.                        */
+  /*    einen Titel, einen Text und ein Projekt. Die «id» verbindet sie */
+  /*    mit den Übersetzungen in sprachen/fr.js und sprachen/en.js.     */
   /*                                                                    */
   /*    Für die Suche auf der Website:                                  */
   /*    «branche» (beim Profil): Wörter, die im Projekttitel vorkommen. */
@@ -197,6 +215,7 @@ window.BERTA_INHALTE = {
       frage: 'Gut so. Bei uns muss niemand gross sein, um ernst genommen zu werden. Was ist dir wichtig?',
       antworten: [
         {
+          id: 'budget',
           label: 'Ein kleines Budget',
           titel: 'Klein starten geht bei uns.',
           text: 'Wir schauen zuerst, was dein Budget hergibt, und beginnen mit dem, was am meisten bringt. Der Rest darf später wachsen.',
@@ -204,6 +223,7 @@ window.BERTA_INHALTE = {
           suche: ['corporate design', 'branding', 'packaging']
         },
         {
+          id: 'logo',
           label: 'Nur ein Logo',
           titel: 'Ein Logo ist ein guter Anfang.',
           text: 'Wir fragen zuerst, wofür dein Betrieb steht. Daraus entsteht ein Zeichen, das gross und klein funktioniert.',
@@ -211,6 +231,7 @@ window.BERTA_INHALTE = {
           suche: ['naming', 'marke', 'corporate design']
         },
         {
+          id: 'schnell',
           label: 'Schnell loslegen',
           titel: 'Dann legen wir los.',
           text: 'Ein kurzes Gespräch, eine erste Idee, ein klarer nächster Schritt. Lange Konzeptphasen sparen wir uns, wenn du sie nicht brauchst.',
@@ -218,6 +239,7 @@ window.BERTA_INHALTE = {
           suche: ['kampagne', 'social media']
         },
         {
+          id: 'kontakt',
           label: 'Direkter Kontakt',
           titel: 'Du redest mit Menschen.',
           text: 'Du bekommst eine Ansprechperson, die dein Projekt kennt. Fragen klärst du direkt mit ihr.',
@@ -233,6 +255,7 @@ window.BERTA_INHALTE = {
       frage: 'Am Anfang ist vieles offen. Was brauchst du für den Start?',
       antworten: [
         {
+          id: 'name',
           label: 'Name & erster Auftritt',
           titel: 'Ein Name, der bleibt.',
           text: 'Wir suchen mit dir einen Namen und geben ihm ein Gesicht. So trittst du vom ersten Tag an wie ein fertiges Unternehmen auf.',
@@ -240,6 +263,7 @@ window.BERTA_INHALTE = {
           suche: ['naming', 'branding', 'markenauftritt']
         },
         {
+          id: 'budget',
           label: 'Budget im Griff',
           titel: 'Erst das Nötige, dann das Schöne.',
           text: 'Wir legen mit dir fest, was es zum Start wirklich braucht, und sagen dir vorher, was es kostet. Ausbauen kannst du später.',
@@ -247,6 +271,7 @@ window.BERTA_INHALTE = {
           suche: ['branding', 'web']
         },
         {
+          id: 'mitdenken',
           label: 'Jemand denkt mit',
           titel: 'Wir denken mit.',
           text: 'Bevor wir gestalten, stellen wir Fragen: Wer soll dich finden, und warum soll er bleiben? Daraus wird ein Plan, den du verstehst.',
@@ -254,6 +279,7 @@ window.BERTA_INHALTE = {
           suche: ['strategie', 'positionierung']
         },
         {
+          id: 'website',
           label: 'Eine erste Website',
           titel: 'Eine Website, die zum Start reicht.',
           text: 'Wir bauen dir einen Auftritt, der sagt, wer du bist und wie man dich erreicht. Wachsen kann er mit dir.',
@@ -269,6 +295,7 @@ window.BERTA_INHALTE = {
       frage: 'Du kennst deinen Betrieb. Wo würdest du dir eine zweite Hand wünschen?',
       antworten: [
         {
+          id: 'fachkraefte',
           label: 'Fachkräfte gewinnen',
           titel: 'Zeig, wer bei dir arbeitet.',
           text: 'Gute Leute wollen wissen, zu wem sie kommen. Wir zeigen deinen Betrieb so, wie er ist, mit den Menschen, die dort arbeiten.',
@@ -276,6 +303,7 @@ window.BERTA_INHALTE = {
           suche: ['employer branding', 'recruiting']
         },
         {
+          id: 'anfragen',
           label: 'Mehr Anfragen',
           titel: 'Wo sind die richtigen Leute?',
           text: 'Mit dir schauen wir an, wen du erreichen willst und wo diese Menschen heute auf dich treffen. Dort setzen wir mit einer ersten Idee an.',
@@ -283,6 +311,7 @@ window.BERTA_INHALTE = {
           suche: ['kampagne', 'digital marketing', 'social media']
         },
         {
+          id: 'abgeben',
           label: 'Marketing abgeben',
           titel: 'Gib es ab, wir bleiben dran.',
           text: 'Wir übernehmen, was bei dir liegen bleibt: planen, gestalten, umsetzen. Du gibst frei und hast den Kopf frei fürs Tagesgeschäft.',
@@ -290,6 +319,7 @@ window.BERTA_INHALTE = {
           suche: ['kommunikation', 'social media', 'digital marketing']
         },
         {
+          id: 'naehe',
           label: 'Kurze Wege',
           titel: 'Wir sind nicht weit weg.',
           text: 'Wir sitzen im Wallis und kommen auch gern bei dir vorbei. Vieles klärt sich am Tisch schneller als per Mail.',
@@ -305,6 +335,7 @@ window.BERTA_INHALTE = {
       frage: 'Geht es um deine Gäste oder um dein Team? Sag mir, wo der Schuh drückt.',
       antworten: [
         {
+          id: 'buchungen',
           label: 'Mehr Direktbuchungen',
           titel: 'Gäste sollen bei dir buchen.',
           text: 'Wir zeigen dein Haus so, dass Gäste direkt bei dir landen. Website, Bilder und Texte arbeiten dafür zusammen.',
@@ -312,6 +343,7 @@ window.BERTA_INHALTE = {
           suche: ['web', 'digital marketing', 'content']
         },
         {
+          id: 'haus',
           label: 'Unser Haus zeigen',
           titel: 'Dein Haus hat eine Geschichte.',
           text: 'Wir finden heraus, was dein Haus besonders macht, und geben dem ein Gesicht: vom Logo über die Bildwelt bis zur Menükarte.',
@@ -319,6 +351,7 @@ window.BERTA_INHALTE = {
           suche: ['markenauftritt', 'markenarchitektur', 'branding']
         },
         {
+          id: 'entlastung',
           label: 'Entlastung im Alltag',
           titel: 'In der Saison hast du anderes zu tun.',
           text: 'Wir planen mit dir voraus und setzen um, während du Gastgeber bist. Du gibst nur noch frei.',
@@ -326,6 +359,7 @@ window.BERTA_INHALTE = {
           suche: ['kommunikation', 'social media', 'content']
         },
         {
+          id: 'kontakt',
           label: 'Ein fester Kontakt',
           titel: 'Eine Person, die dein Haus kennt.',
           text: 'Du erklärst dein Haus einmal. Danach weiss deine Ansprechperson bei uns, wie ihr tickt und was als Nächstes ansteht.',
@@ -341,6 +375,7 @@ window.BERTA_INHALTE = {
       frage: 'Mitglieder, Vorstand, Partner: Bei euch reden viele mit. Was ist gerade das Thema?',
       antworten: [
         {
+          id: 'tisch',
           label: 'Alle an einen Tisch',
           titel: 'Viele Stimmen, eine Richtung.',
           text: 'Wir holen die Beteiligten früh ab und moderieren, bis ein gemeinsames Bild steht. Dann ziehen beim Umsetzen alle am selben Strick.',
@@ -348,6 +383,7 @@ window.BERTA_INHALTE = {
           suche: ['strategie', 'kommunikation', 'organisationsentwicklung']
         },
         {
+          id: 'mitglieder',
           label: 'Mitglieder erreichen',
           titel: 'Damit es bei den Mitgliedern ankommt.',
           text: 'Wir schauen, was eure Mitglieder wirklich lesen und wo. Daraus entsteht Kommunikation, die nicht im Postfach untergeht.',
@@ -355,6 +391,7 @@ window.BERTA_INHALTE = {
           suche: ['kommunikation', 'kampagne', 'digital marketing']
         },
         {
+          id: 'anlass',
           label: 'Ein starker Anlass',
           titel: 'Ein Anlass, von dem man erzählt.',
           text: 'Wir denken euren Anlass als Erlebnis: von der Idee über den Auftritt vor Ort bis zu dem, was danach bleibt.',
@@ -362,6 +399,7 @@ window.BERTA_INHALTE = {
           suche: ['event']
         },
         {
+          id: 'sprachen',
           label: 'Mehrere Sprachen',
           titel: 'Eine Idee, mehrere Sprachen.',
           text: 'Wir planen Kampagnen von Anfang an mehrsprachig, damit sie in jeder Sprache stimmen und nicht nur übersetzt wirken.',
@@ -377,6 +415,7 @@ window.BERTA_INHALTE = {
       frage: 'Grosse Strukturen kennen wir. Wo braucht euer Team Verstärkung?',
       antworten: [
         {
+          id: 'fachkraefte',
           label: 'Fachkräfte gewinnen',
           titel: 'Zeigt, wie es bei euch wirklich ist.',
           text: 'Fachleute schauen genau hin. Wir machen sichtbar, wie bei euch gearbeitet wird, mit echten Leuten aus dem Betrieb.',
@@ -384,6 +423,7 @@ window.BERTA_INHALTE = {
           suche: ['employer branding', 'recruiting']
         },
         {
+          id: 'technik',
           label: 'Technik erklären',
           titel: 'Kompliziert darf einfach klingen.',
           text: 'Wir lassen uns eure Technik erklären, bis wir sie verstehen. Dann erzählen wir sie aus Sicht derer, die sie kaufen sollen.',
@@ -391,6 +431,7 @@ window.BERTA_INHALTE = {
           suche: ['kommunikation', 'storytelling', 'video']
         },
         {
+          id: 'teams',
           label: 'Teams koordinieren',
           titel: 'Wir passen in eure Abläufe.',
           text: 'Marketing, Verkauf, Geschäftsleitung: Wir arbeiten mit festen Ansprechpersonen und klaren Freigaben, damit alle wissen, woran sie sind.',
@@ -398,6 +439,7 @@ window.BERTA_INHALTE = {
           suche: ['strategie', 'markenarchitektur', 'subbrands', 'organisationsentwicklung']
         },
         {
+          id: 'wirkung',
           label: 'Wirkung messen',
           titel: 'Was hat es gebracht?',
           text: 'Wir legen vor dem Start fest, woran wir Erfolg messen, und zeigen euch danach die Zahlen. Auch die, die noch nicht passen.',
@@ -413,6 +455,7 @@ window.BERTA_INHALTE = {
       frage: 'Was soll für eure Bevölkerung oder eure Zielgruppe einfacher werden?',
       antworten: [
         {
+          id: 'menschen',
           label: 'Menschen erreichen',
           titel: 'Für alle verständlich.',
           text: 'Wir schreiben und gestalten so, dass es alle verstehen: klare Sprache, klare Wege, auf Papier und digital.',
@@ -420,6 +463,7 @@ window.BERTA_INHALTE = {
           suche: ['kommunikation', 'kampagne', 'prävention']
         },
         {
+          id: 'digital',
           label: 'Digitale Angebote',
           titel: 'Online erledigen, was online geht.',
           text: 'Wir bauen digitale Angebote von den Fragen der Leute her. So finden sie, was sie suchen, ohne das Organigramm zu kennen.',
@@ -427,6 +471,7 @@ window.BERTA_INHALTE = {
           suche: ['web', 'ux/ui']
         },
         {
+          id: 'beteiligte',
           label: 'Beteiligte einbinden',
           titel: 'Alle früh an Bord.',
           text: 'Behörde, Verwaltung, Bevölkerung: Wir binden die Beteiligten früh ein, damit das Ergebnis getragen wird.',
@@ -434,6 +479,7 @@ window.BERTA_INHALTE = {
           suche: ['strategie', 'kommunikation']
         },
         {
+          id: 'sprachen',
           label: 'Mehrere Sprachen',
           titel: 'Eine Botschaft, mehrere Sprachen.',
           text: 'Wir planen mehrsprachige Kommunikation von Anfang an mit, damit keine Sprache zur Fussnote wird.',
@@ -449,6 +495,7 @@ window.BERTA_INHALTE = {
       frage: 'Dann frage ich andersrum: Was ist dir an einer Agentur am wichtigsten?',
       antworten: [
         {
+          id: 'mitdenken',
           label: 'Jemand denkt mit',
           titel: 'Wir fragen nach.',
           text: 'Wir wollen zuerst verstehen, was du erreichen willst. Manchmal ist die Lösung dann eine andere als die, mit der du gekommen bist.',
@@ -456,6 +503,7 @@ window.BERTA_INHALTE = {
           suche: ['strategie', 'positionierung']
         },
         {
+          id: 'preis',
           label: 'Ein klarer Preis',
           titel: 'Du weisst vorher, was es kostet.',
           text: 'Du bekommst ein Angebot, das du verstehst, bevor wir anfangen. Ändert sich etwas, reden wir zuerst darüber.',
@@ -463,6 +511,7 @@ window.BERTA_INHALTE = {
           suche: ['branding', 'corporate design']
         },
         {
+          id: 'kontakt',
           label: 'Direkter Kontakt',
           titel: 'Du redest mit Menschen.',
           text: 'Du bekommst eine Ansprechperson, die dein Projekt kennt. Fragen klärst du direkt mit ihr.',
@@ -470,6 +519,7 @@ window.BERTA_INHALTE = {
           suche: []
         },
         {
+          id: 'sichtbarkeit',
           label: 'Mehr Sichtbarkeit',
           titel: 'Gesehen und wiedererkannt werden.',
           text: 'Wir schauen, wo deine Kundschaft unterwegs ist, und sorgen dafür, dass du dort wiedererkannt wirst.',
