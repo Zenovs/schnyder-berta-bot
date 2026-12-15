@@ -8,8 +8,7 @@
  *
  * Diese Datei steuert das Verhalten und das Aussehen des Fensters.
  *   - Inhalte (Fragen, Antworten, Projekte):  inhalte.js
- *   - Bertas Bild:                            ../assets/berta.webp
- *   - Platzhalter-Schaf, falls das Bild fehlt: schaf.js
+ *   - Bertas Bild (Original, unverändert):    ../assets/berta.webp
  */
 (function () {
   'use strict';
@@ -40,15 +39,6 @@
         fehler(new Error('Berta: ' + datei + ' konnte nicht geladen werden.'));
       };
       document.head.appendChild(s);
-    });
-  }
-
-  function pruefeBild(src) {
-    return new Promise(function (fertig) {
-      var bild = new Image();
-      bild.onload = function () { fertig(bild.naturalWidth > 0); };
-      bild.onerror = function () { fertig(false); };
-      bild.src = src;
     });
   }
 
@@ -88,7 +78,7 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Die Figur: Bild oder gezeichneter Platzhalter                      */
+  /* Die Figur: Bertas Bild, wird nur bewegt, nie verändert             */
   /* ------------------------------------------------------------------ */
 
   function mitBewegung(el) {
@@ -105,30 +95,24 @@
   }
 
   function bildFigur(src) {
-    var el = h('span', { class: 'figur figur-bild', 'data-stimmung': 'normal' }, [
-      h('img', { src: src, alt: '', draggable: 'false' })
-    ]);
+    var bild = h('img', { src: src, alt: '', draggable: 'false' });
+    var el = h('span', { class: 'figur figur-bild', 'data-stimmung': 'normal' }, [bild]);
+    // Lässt sich das Bild nicht laden, bleibt nur die grüne Scheibe mit einem Herz
+    bild.addEventListener('error', function () {
+      el.textContent = '';
+      el.className = 'figur figur-ersatz';
+      var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '-1 -1 17 17');
+      var pfad = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      pfad.setAttribute('d', HERZ_PFAD);
+      svg.appendChild(pfad);
+      el.appendChild(svg);
+      if (window.console) console.warn('Berta: Bild ' + src + ' fehlt.');
+    });
     return {
       el: el,
       setze: function (stimmung) { el.setAttribute('data-stimmung', stimmung); },
-      bewege: mitBewegung(el),
-      schau: function () {},
-      starte: function () {},
-      stoppe: function () {}
-    };
-  }
-
-  function zeichenFigur() {
-    var schaf = window.BertaSchaf.erstelle();
-    var el = h('span', { class: 'figur figur-zeichnung' });
-    el.appendChild(schaf.el);
-    return {
-      el: el,
-      setze: schaf.setze,
-      bewege: schaf.bewege,
-      schau: schaf.schau,
-      starte: schaf.starteBlinzeln,
-      stoppe: schaf.stoppeBlinzeln
+      bewege: mitBewegung(el)
     };
   }
 
@@ -147,13 +131,6 @@
     '  --berta-gruen: #6cff00;',
     '  --berta-limette: #caff00;',
     '  --berta-rand-hell: rgba(245, 245, 238, 0.3);',
-    '  --berta-wolle: #fffdf6;',
-    '  --berta-wolle-schatten: #d9d7c9;',
-    '  --berta-horn: #e6d3a3;',
-    '  --berta-horn-schatten: #c9b47f;',
-    '  --berta-gesicht-linie: #55574f;',
-    '  --berta-zunge: #ff6f91;',
-    '  --berta-glas: #0a0b09;',
     '  --berta-schrift: "Helvetica Neue", Helvetica, Arial, sans-serif;',
     '  --berta-schrift-titel: Archivo, "Helvetica Neue", Helvetica, Arial, sans-serif;',
     '  --berta-schrift-mono: Plex, "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;',
@@ -184,16 +161,20 @@
     '.reihe { display: flex; align-items: flex-end; justify-content: flex-end; gap: 6px; position: relative; z-index: 2; }',
 
     /* ---- Schaf-Knopf ---- */
-    '.knopf { position: relative; display: block; width: 108px; height: 116px; flex: none; -webkit-tap-highlight-color: transparent; }',
-    '.scheibe { position: absolute; left: 50%; bottom: 0; width: 88px; height: 88px; margin-left: -44px; border-radius: 50%; background: var(--berta-limette); border: 2px solid var(--berta-tinte); box-shadow: 3px 3px 0 var(--berta-tinte); outline: 1px solid var(--berta-rand-hell); transition: transform 0.25s ease; }',
+    '.knopf { position: relative; display: block; width: 116px; height: 124px; flex: none; -webkit-tap-highlight-color: transparent; }',
+    '.knopf:focus-visible { outline: none; box-shadow: none; }',
+    '.knopf:focus-visible .scheibe { outline: 3px solid var(--berta-gruen); outline-offset: 3px; }',
+    '.scheibe { position: absolute; left: 50%; bottom: 3px; width: 106px; height: 106px; margin-left: -53px; border-radius: 50%; background: var(--berta-limette); border: 2px solid var(--berta-tinte); box-shadow: 3px 3px 0 var(--berta-tinte); outline: 1px solid var(--berta-rand-hell); transition: transform 0.25s ease; }',
     '.knopf:hover .scheibe { transform: scale(1.05); }',
-    '.figur { position: absolute; left: 0; right: 0; bottom: 4px; display: flex; justify-content: center; align-items: flex-end; pointer-events: none; transform-origin: 50% 100%; }',
-    '.figur-bild img { display: block; height: 112px; width: auto; max-width: none; transform-origin: 50% 100%; filter: drop-shadow(0 2px 0 rgba(19, 20, 17, 0.12)); }',
-    '.figur-zeichnung { left: -6px; right: -6px; bottom: 2px; }',
+    '.figur { position: absolute; left: 0; right: 0; bottom: 9px; display: flex; justify-content: center; align-items: flex-end; pointer-events: none; transform-origin: 50% 100%; }',
+    '.figur-bild img { display: block; height: 110px; width: auto; max-width: none; transform-origin: 50% 100%; filter: drop-shadow(0 2px 0 rgba(19, 20, 17, 0.12)); }',
+    '.figur-ersatz { bottom: 38px; }',
+    '.figur-ersatz svg { width: 34px; height: 34px; }',
+    '.figur-ersatz path { fill: var(--berta-tinte); }',
     '.berta[data-offen] .reihe { margin-bottom: 10px; padding-right: 6px; }',
 
     /* ---- Sprechblase ---- */
-    '.einladung { position: relative; width: 268px; max-width: calc(100vw - 2 * var(--berta-abstand) - 116px); margin-bottom: 26px; padding: 12px 14px 14px; background: var(--berta-papier); border: 2px solid var(--berta-tinte); box-shadow: 4px 4px 0 var(--berta-tinte); outline: 1px solid var(--berta-rand-hell); }',
+    '.einladung { position: relative; width: 268px; max-width: calc(100vw - 2 * var(--berta-abstand) - 124px); margin-bottom: 30px; padding: 12px 14px 14px; background: var(--berta-papier); border: 2px solid var(--berta-tinte); box-shadow: 4px 4px 0 var(--berta-tinte); outline: 1px solid var(--berta-rand-hell); }',
     '.einladung::after { content: ""; position: absolute; right: -9px; bottom: 18px; width: 14px; height: 14px; background: var(--berta-papier); border-right: 2px solid var(--berta-tinte); border-top: 2px solid var(--berta-tinte); transform: rotate(45deg); }',
     '.einladung .wer { margin: 0 22px 4px 0; font-family: var(--berta-schrift-mono); font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--berta-grau); }',
     '.einladung .was { margin: 0 0 10px; font-family: var(--berta-schrift-titel); font-weight: 800; font-size: 17px; line-height: 1.18; }',
@@ -206,14 +187,14 @@
     '.leise:hover { text-decoration-thickness: 2px; }',
 
     /* ---- Mäh ---- */
-    '.maeh { position: absolute; right: 14px; bottom: 122px; padding: 4px 9px; background: var(--berta-tinte); color: var(--berta-gruen); font-family: var(--berta-schrift-mono); font-size: 12px; white-space: nowrap; pointer-events: none; animation: berta-maeh 1.5s ease forwards; }',
+    '.maeh { position: absolute; right: 14px; bottom: 128px; padding: 4px 9px; background: var(--berta-tinte); color: var(--berta-gruen); font-family: var(--berta-schrift-mono); font-size: 12px; white-space: nowrap; pointer-events: none; animation: berta-maeh 1.5s ease forwards; }',
 
     /* ---- Herzen ---- */
-    '.herz { position: absolute; bottom: 70px; width: 18px; height: 16px; pointer-events: none; animation: berta-herz 1.3s ease-out forwards; }',
+    '.herz { position: absolute; bottom: 86px; width: 18px; height: 16px; pointer-events: none; animation: berta-herz 1.3s ease-out forwards; }',
     '.herz path { fill: var(--berta-gruen); stroke: var(--berta-tinte); stroke-width: 1; }',
 
     /* ---- Fenster ---- */
-    '.fenster { width: var(--berta-breite); max-width: 100%; display: flex; flex-direction: column; max-height: calc(100vh - 172px); max-height: calc(100dvh - 172px); background: var(--berta-papier); border: 2px solid var(--berta-tinte); box-shadow: 6px 6px 0 var(--berta-tinte); outline: 1px solid var(--berta-rand-hell); }',
+    '.fenster { width: var(--berta-breite); max-width: 100%; display: flex; flex-direction: column; max-height: calc(100vh - 180px); max-height: calc(100dvh - 180px); background: var(--berta-papier); border: 2px solid var(--berta-tinte); box-shadow: 6px 6px 0 var(--berta-tinte); outline: 1px solid var(--berta-rand-hell); }',
     '.kopf { position: relative; padding: 16px 48px 16px 18px; background: var(--berta-tinte); color: var(--berta-papier); min-height: 84px; }',
     '.schritt { margin: 0 0 6px; font-family: var(--berta-schrift-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--berta-gruen); }',
     '.titel { margin: 0; font-family: var(--berta-schrift-titel); font-weight: 800; font-size: 24px; line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }',
@@ -261,12 +242,13 @@
     /* ---- Schmale Bildschirme ---- */
     '@media (max-width: 480px) {',
     '  :host { --berta-abstand: 10px; left: var(--berta-abstand); }',
-    '  .fenster { width: 100%; max-height: calc(100vh - 128px); max-height: calc(100dvh - 128px); }',
-    '  .knopf { width: 86px; height: 92px; }',
-    '  .scheibe { width: 70px; height: 70px; margin-left: -35px; }',
-    '  .figur-bild img { height: 88px; }',
-    '  .einladung { max-width: calc(100vw - 2 * var(--berta-abstand) - 94px); margin-bottom: 18px; }',
-    '  .maeh { bottom: 98px; }',
+    '  .fenster { width: 100%; max-height: calc(100vh - 138px); max-height: calc(100dvh - 138px); }',
+    '  .knopf { width: 96px; height: 102px; }',
+    '  .scheibe { width: 86px; height: 86px; margin-left: -43px; }',
+    '  .figur { bottom: 8px; }',
+    '  .figur-bild img { height: 90px; }',
+    '  .einladung { max-width: calc(100vw - 2 * var(--berta-abstand) - 102px); margin-bottom: 22px; }',
+    '  .maeh { bottom: 106px; }',
     '  .titel { font-size: 21px; }',
     '}',
     '@media (max-width: 340px) { .antworten { grid-template-columns: 1fr; } }',
@@ -306,7 +288,7 @@
   /* Das Widget                                                         */
   /* ------------------------------------------------------------------ */
 
-  function baue(inhalte, figur, zusatzStil) {
+  function baue(inhalte, figur) {
     var ein = inhalte.einstellungen;
     var txt = inhalte.texte;
 
@@ -321,7 +303,7 @@
 
     var wirt = document.createElement('berta-bot');
     var wurzel = wirt.attachShadow({ mode: 'open' });
-    wurzel.appendChild(h('style', {}, [STIL + '\n' + (zusatzStil || '')]));
+    wurzel.appendChild(h('style', {}, [STIL]));
 
     /* ---- Gerüst ---- */
 
@@ -667,20 +649,6 @@
       }
     });
 
-    // Das gezeichnete Schaf schaut dem Mauszeiger nach
-    var blickGeplant = false;
-    window.addEventListener('pointermove', function (ereignis) {
-      if (blickGeplant) return;
-      blickGeplant = true;
-      window.requestAnimationFrame(function () {
-        blickGeplant = false;
-        var feld = knopf.getBoundingClientRect();
-        var dx = (ereignis.clientX - (feld.left + feld.width / 2)) / 260;
-        var dy = (ereignis.clientY - (feld.top + feld.height / 3)) / 220;
-        figur.schau(Math.max(-1, Math.min(1, dx)), Math.max(-1, Math.min(1, dy)));
-      });
-    }, { passive: true });
-
     // Beliebige Elemente der Seite können Berta öffnen: <a data-berta-oeffnen>
     document.addEventListener('click', function (ereignis) {
       var ziel = ereignis.target && ereignis.target.closest ? ereignis.target.closest('[data-berta-oeffnen]') : null;
@@ -690,7 +658,6 @@
     });
 
     document.body.appendChild(wirt);
-    figur.starte();
     zeige();
 
     if (!gemerkt('berta-einladung-weg') && ein.einladungNachMs >= 0) {
@@ -733,18 +700,9 @@
     var inhalteDa = window.BERTA_INHALTE ? Promise.resolve() : ladeSkript('inhalte.js');
     inhalteDa.then(function () {
       var inhalte = window.BERTA_INHALTE;
-      var bildAdresse = inhalte.einstellungen.schafBild ? adresse(inhalte.einstellungen.schafBild) : '';
-      return (bildAdresse ? pruefeBild(bildAdresse) : Promise.resolve(false)).then(function (bildDa) {
-        if (bildDa) return { figur: bildFigur(bildAdresse), stil: '' };
-        var schafDa = window.BertaSchaf ? Promise.resolve() : ladeSkript('schaf.js');
-        return schafDa.then(function () {
-          return { figur: zeichenFigur(), stil: window.BertaSchaf.STIL };
-        });
-      }).then(function (teile) {
-        var berta = baue(inhalte, teile.figur, teile.stil);
-        window.Berta = berta;
-        if (warteschlange.length) berta.oeffnen();
-      });
+      var berta = baue(inhalte, bildFigur(adresse(inhalte.einstellungen.schafBild)));
+      window.Berta = berta;
+      if (warteschlange.length) berta.oeffnen();
     }).catch(function (fehler) {
       if (window.console) console.error(fehler);
     });

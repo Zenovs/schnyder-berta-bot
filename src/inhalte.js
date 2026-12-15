@@ -44,8 +44,7 @@ window.BERTA_INHALTE = {
     // Adresse der Projektseiten: dahinter kommt der «pfad» des Projekts
     projekteAdresse: 'https://schnyder-werbung.ch/projekte/',
 
-    // Bertas Bild, vom Ordner «src» aus gesehen. Fehlt die Datei, zeigt das
-    // Widget ein gezeichnetes Platzhalter-Schaf.
+    // Bertas Bild (Original aus Michis Vorlage), vom Ordner «src» aus gesehen.
     schafBild: '../assets/berta.webp',
 
     // Ordner mit den Projektbildern, vom Ordner «src» aus gesehen.

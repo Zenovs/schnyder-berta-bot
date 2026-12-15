@@ -16,8 +16,7 @@ Vorlage war Michis Demo «Passen wir zusammen?». Dieses Repo ist der Nachbau f�
 | --- | --- |
 | `src/inhalte.js` | Fragen, Antworten, Texte, Projekte, Kontakt. **Hier wird am meisten gearbeitet.** |
 | `src/berta.js` | Fenster, Ablauf, Aussehen, Bewegungen. |
-| `src/schaf.js` | Gezeichnetes Platzhalter-Schaf. Erscheint nur, wenn `assets/berta.webp` fehlt. |
-| `assets/berta.webp` | Bertas Bild (Original aus Michis Demo, transparenter Hintergrund). |
+| `assets/berta.webp` | Bertas Bild: die Originaldatei aus Michis Vorlage, unverändert (666 × 768 Pixel, transparenter Hintergrund). |
 | `assets/projekte/` | Projektbilder. Dateiname = Kurzname des Projekts, z. B. `gianni.webp`. |
 | `index.html` | Testseite. |
 | `uebersicht.html` | Alle Kombinationen auf einen Blick. |
@@ -35,7 +34,7 @@ Nach einer Änderung `uebersicht.html` neu laden. Steht oben «Alles vollständi
 
 ## Bilder
 
-**Berta:** Das Bild gehört nach `assets/berta.webp`. Solange die Datei fehlt, zeigt das Widget ein gezeichnetes Platzhalter-Schaf. Sobald sie da ist, erscheint automatisch das Original.
+**Berta:** `assets/berta.webp` ist die Originaldatei aus Michis Vorlage. Das Widget zeichnet nichts nach und verändert das Bild nicht, es bewegt es nur (hüpfen, wackeln, jubeln). Ein neues Bild von Berta einfach unter demselben Namen ablegen.
 
 **Projekte:** Ein Bild pro Projekt in `assets/projekte/`, benannt nach dem Kurznamen (`gianni.webp`, `novoglace.webp` usw.), etwa 400 × 330 Pixel. Fehlt ein Bild, steht dort ein dunkles Feld mit den Anfangsbuchstaben.
 
@@ -103,7 +102,6 @@ Ideen kommen in `IDEEN.md` oder als Issue auf GitHub. Kleine Textänderungen in 
 
 ## Offen
 
-- [ ] `assets/berta.webp` ablegen (Originalbild aus Michis Demo).
 - [ ] Projektbilder in `assets/projekte/` ablegen.
 - [ ] Texte in `src/inhalte.js` gegenlesen. Die Zuordnung der Projekte stammt aus Michis Demo, Titel und Antworttexte sind neu geschrieben und ein Vorschlag.
 - [ ] Projekt-Adressen prüfen: `uebersicht.html` hat pro Projekt einen Link «öffnen».
