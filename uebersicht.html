@@ -178,11 +178,11 @@
       h('td', {}, [projekt.name]),
       h('td', {}, [projekt.kategorie]),
       h('td', {}, [h('span', { class: zaehler[id] ? 'marke' : '' }, [String(zaehler[id])])]),
-      h('td', {}, [h('a', { href: window.BertaSprache.mitPfad(ein.projekteAdresse, deutsch.einstellungen, sprache) + projekt.pfad, target: '_blank', rel: 'noopener' }, ['öffnen'])])
+      h('td', {}, [h('a', { href: projekt.adresse ? window.BertaSprache.mitPfad(projekt.adresse, deutsch.einstellungen, sprache) : window.BertaSprache.mitPfad(ein.projekteAdresse, deutsch.einstellungen, sprache) + projekt.pfad, target: '_blank', rel: 'noopener' }, ['öffnen'])])
     ]);
     if (!zaehler[id]) zeile.className = 'fehler';
     projektTabelle.appendChild(zeile);
-    if (projekt.pfad && !websiteListe.some(function (w) { return w.pfad === projekt.pfad; })) {
+    if (projekt.pfad && !projekt.adresse && !websiteListe.some(function (w) { return w.pfad === projekt.pfad; })) {
       meldungen.push('Projekt «' + id + '»: Der Pfad «' + projekt.pfad + '» steht nicht im Schnappschuss der Website. Link prüfen.');
     }
     ['name', 'kategorie', 'pfad', 'geschichte'].forEach(function (feld) {

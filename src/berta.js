@@ -208,8 +208,7 @@
     /* ---- Sprechblase ---- */
     '.einladung { position: relative; width: 268px; max-width: calc(100vw - 2 * var(--berta-abstand) - 124px); margin-bottom: 30px; padding: 12px 14px 14px; background: var(--berta-papier); border: 2px solid var(--berta-tinte); box-shadow: 4px 4px 0 var(--berta-tinte); outline: 1px solid var(--berta-rand-hell); }',
     '.einladung::after { content: ""; position: absolute; right: -9px; bottom: 18px; width: 14px; height: 14px; background: var(--berta-papier); border-right: 2px solid var(--berta-tinte); border-top: 2px solid var(--berta-tinte); transform: rotate(45deg); }',
-    '.einladung .wer { margin: 0 22px 4px 0; font-family: var(--berta-schrift-mono); font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--berta-grau); }',
-    '.einladung .was { margin: 0 0 10px; font-family: var(--berta-schrift-titel); font-weight: 800; font-size: 17px; line-height: 1.18; }',
+    '.einladung .was { margin: 0 22px 10px 0; font-family: var(--berta-schrift-titel); font-weight: 800; font-size: 17px; line-height: 1.18; }',
     '.einladung .weg { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; display: grid; place-items: center; font-size: 18px; line-height: 1; }',
 
     /* ---- Knöpfe ---- */
@@ -371,11 +370,10 @@
     /* ---- Gerüst ---- */
 
     var einladungWeg_ = h('button', { class: 'weg', type: 'button', onclick: einladungWeg }, ['×']);
-    var einladungWer = h('p', { class: 'wer' });
     var einladungWas = h('p', { class: 'was' });
     var einladungKnopf = h('button', { class: 'haupt', type: 'button', onclick: function () { oeffne(); } });
     var einladung = h('aside', { class: 'einladung', hidden: true }, [
-      einladungWeg_, einladungWer, einladungWas, einladungKnopf
+      einladungWeg_, einladungWas, einladungKnopf
     ]);
 
     var knopf = h('button', {
@@ -421,7 +419,6 @@
       wirt.setAttribute('lang', sprache);
       einladung.setAttribute('aria-label', (txt.einladungVon || '').replace('{name}', ein.name));
       einladungWeg_.setAttribute('aria-label', txt.einladungSchliessen);
-      einladungWer.textContent = ein.name + ' · ' + ein.rolle;
       einladungWas.textContent = ein.begruessung;
       einladungKnopf.textContent = ein.begruessungKnopf;
       knopf.setAttribute('aria-label', zustand.offen ? ein.name : txt.oeffnen);
@@ -713,17 +710,17 @@
       return h('article', { class: 'projekt' }, [
         bildFeld,
         h('div', {}, [
-          h('p', { class: 'marke' }, [txt.ausDerWerkstatt]),
+          h('p', { class: 'marke' }, [projekt.marke || txt.ausDerWerkstatt]),
           h('h3', { class: 'projektname' }, [projekt.name]),
           h('p', { class: 'kategorie' }, [projekt.kategorie])
         ]),
         h('p', { class: 'geschichte' }, [projekt.geschichte]),
-        projekt.pfad ? h('a', {
+        projekt.adresse || projekt.pfad ? h('a', {
           class: 'projektlink',
-          href: inSprache(ein.projekteAdresse) + projekt.pfad,
+          href: projekt.adresse ? inSprache(projekt.adresse) : inSprache(ein.projekteAdresse) + projekt.pfad,
           target: '_blank', rel: 'noopener',
           onclick: function () { melde('projekt', auswahl()); }
-        }, [txt.projektAnsehen + ' →']) : null
+        }, [(projekt.knopf || txt.projektAnsehen) + ' →']) : null
       ]);
     }
 

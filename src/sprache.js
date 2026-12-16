@@ -89,7 +89,7 @@
   function fehlende(inhalte, uebersetzung) {
     var u = uebersetzung || {};
     var liste = [];
-    ['rolle', 'begruessung', 'begruessungKnopf', 'kontaktBetreff', 'kontaktText'].forEach(function (feld) {
+    ['begruessung', 'begruessungKnopf', 'kontaktBetreff', 'kontaktText'].forEach(function (feld) {
       if (!(u.einstellungen || {})[feld]) liste.push('einstellungen.' + feld);
     });
     Object.keys(inhalte.texte).forEach(function (feld) {

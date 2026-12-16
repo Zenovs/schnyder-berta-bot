@@ -12,8 +12,7 @@ window.BERTA_SPRACHEN = window.BERTA_SPRACHEN || {};
 window.BERTA_SPRACHEN.fr = {
 
   einstellungen: {
-    rolle: 'L’agente nez noir',
-    begruessung: 'Alors ? Tu penses qu’on va bien ensemble ?',
+    begruessung: 'Alors, on est du même bois ?',
     begruessungKnopf: 'Voyons ça',
     kontaktBetreff: 'Faire connaissance avec Schnydär',
     kontaktText: 'Ciao Michi,\n\nBerta pense qu’on pourrait bien aller ensemble.\n\nNous sommes : {profil}\nCe qui compte pour nous : {antwort}\nElle nous a montré : {projekt}\n\nTu me recontactes ?\n\n'
@@ -88,33 +87,39 @@ window.BERTA_SPRACHEN.fr = {
     novoglace: {
       kategorie: 'Technique du bâtiment & recrutement',
       geschichte: 'Novoglace cherchait des spécialistes du froid et de la climatisation. Ensemble, nous avons développé une campagne pour les artisans et donné la parole à la clientèle sur le nouveau site web.'
+    },
+    academy: {
+      kategorie: 'Journées pratiques au Future Hub',
+      marke: 'Faire soi-même',
+      knopf: 'Vers l’Academy',
+      geschichte: 'Une journée avec vos tâches et nos coachs : sur l’IA dans le marketing, les réseaux sociaux, le site web ou vos processus. Ensuite, votre équipe le fait elle-même.'
     }
   },
 
   profile: {
     klein: {
       label: 'Petite entreprise',
-      frage: 'Très bien. Chez nous, pas besoin d’être grand pour être pris au sérieux. Qu’est-ce qui compte pour toi ?',
+      frage: 'Très bien. Chez nous, pas besoin d’être grand pour être pris au sérieux. Qu’est-ce qui t’occupe en ce moment ?',
       antworten: {
-        budget: {
-          label: 'Un petit budget',
-          titel: 'Commencer petit, c’est possible chez nous.',
-          text: 'Nous regardons d’abord ce que ton budget permet et commençons par ce qui rapporte le plus. Le reste pourra grandir plus tard.'
+        website: {
+          label: 'Un nouveau site web',
+          titel: 'Un site web qui travaille pour toi.',
+          text: 'Nous créons une présence qui montre ce que tu proposes et comment te joindre. Clair, rapide et sans fioritures.'
         },
         logo: {
           label: 'Juste un logo',
           titel: 'Un logo, c’est un bon début.',
           text: 'Nous demandons d’abord ce que ton entreprise représente. Il en naît un signe qui fonctionne en grand comme en petit.'
         },
-        schnell: {
-          label: 'Démarrer vite',
-          titel: 'Alors on y va.',
-          text: 'Une courte discussion, une première idée, une prochaine étape claire. Les longues phases de concept, on s’en passe si tu n’en as pas besoin.'
+        ki: {
+          label: 'De l’aide avec l’IA',
+          titel: 'L’IA, mais avec bon sens.',
+          text: 'Dans notre Academy, tu découvres en une journée pratique où l’IA te fait gagner du temps pour les textes, les images et les processus. Sans tour de magie, avec tes propres tâches.'
         },
-        kontakt: {
-          label: 'Un contact direct',
-          titel: 'Tu parles à des personnes.',
-          text: 'Tu as une personne de contact qui connaît ton projet. Tes questions, tu les règles directement avec elle.'
+        social: {
+          label: 'Réseaux sociaux',
+          titel: 'Publier sans y passer tes soirées.',
+          text: 'Nous planifions avec toi ce que tu montres et à quelle fréquence. Nous préparons images et textes pour que tu n’aies plus qu’à valider.'
         }
       }
     },
@@ -122,51 +127,51 @@ window.BERTA_SPRACHEN.fr = {
       label: 'Start-up',
       frage: 'Au début, beaucoup de choses sont ouvertes. De quoi as-tu besoin pour démarrer ?',
       antworten: {
-        name: {
-          label: 'Nom & première identité',
+        positionierung: {
+          label: 'Le bon positionnement',
+          titel: 'Qu’est-ce que tu représentes ?',
+          text: 'Avant de créer, nous clarifions avec toi à qui tu t’adresses et ce qui te distingue des autres. Il en sort un plan que tu comprends.'
+        },
+        naming: {
+          label: 'Naming & branding',
           titel: 'Un nom qui reste.',
           text: 'Nous cherchons un nom avec toi et lui donnons un visage. Dès le premier jour, tu te présentes comme une entreprise aboutie.'
         },
-        budget: {
-          label: 'Budget maîtrisé',
-          titel: 'D’abord le nécessaire, ensuite le beau.',
-          text: 'Nous définissons avec toi ce qu’il faut vraiment pour démarrer et te disons à l’avance ce que ça coûte. Tu pourras développer plus tard.'
+        aufmerksamkeit: {
+          label: 'Attirer l’attention',
+          titel: 'Pour qu’on te remarque.',
+          text: 'Nous cherchons avec toi la présence qui se fait remarquer et qui reste. Mieux vaut une bonne idée que dix bruyantes.'
         },
-        mitdenken: {
-          label: 'Quelqu’un qui réfléchit avec moi',
-          titel: 'Nous réfléchissons avec toi.',
-          text: 'Avant de créer, nous posons des questions : qui doit te trouver, et pourquoi devrait-il rester ? Il en sort un plan que tu comprends.'
-        },
-        website: {
-          label: 'Un premier site web',
-          titel: 'Un site web qui suffit pour démarrer.',
-          text: 'Nous te construisons un site qui dit qui tu es et comment te joindre. Il pourra grandir avec toi.'
+        kunden: {
+          label: 'Gagner de nouveaux clients',
+          titel: 'Dès la première demande.',
+          text: 'Nous regardons où se trouve ta future clientèle et allons la chercher là, avec un message clair.'
         }
       }
     },
     kmu: {
-      label: 'PME & artisanat',
+      label: 'PME',
       frage: 'Tu connais ton entreprise. Où aimerais-tu avoir un coup de main ?',
       antworten: {
         fachkraefte: {
           label: 'Recruter du personnel qualifié',
           titel: 'Montre qui travaille chez toi.',
-          text: 'Les bons profils veulent savoir chez qui ils arrivent. Nous montrons ton entreprise telle qu’elle est, avec les personnes qui y travaillent.'
+          text: 'Les bonnes personnes veulent savoir chez qui elles arrivent. Nous montrons ton entreprise telle qu’elle est, avec les gens qui y travaillent.'
         },
-        anfragen: {
-          label: 'Plus de demandes',
-          titel: 'Où sont les bonnes personnes ?',
-          text: 'Avec toi, nous regardons qui tu veux atteindre et où ces personnes te croisent aujourd’hui. C’est là que nous partons avec une première idée.'
+        schulen: {
+          label: 'Former les collaborateurs',
+          titel: 'Pour que tout le monde raconte la même chose.',
+          text: 'Nous rapprochons ton équipe de sa propre marque : ce que vous promettez, comment vous vous présentez et ce qui compte au contact de la clientèle.'
         },
-        abgeben: {
-          label: 'Déléguer le marketing',
-          titel: 'Délègue, on s’en occupe.',
-          text: 'Nous reprenons ce qui reste en suspens chez toi : planifier, créer, réaliser. Tu valides et gardes l’esprit libre pour le quotidien.'
+        social: {
+          label: 'Booster les réseaux sociaux',
+          titel: 'Plus qu’un post par mois.',
+          text: 'Nous développons avec toi des formats qui montrent ce qui se passe dans ton entreprise, et veillons à ce qu’ils paraissent régulièrement.'
         },
-        naehe: {
-          label: 'De la proximité',
-          titel: 'Nous ne sommes pas loin.',
-          text: 'Nous sommes en Valais et passons volontiers chez toi. Bien des choses se règlent plus vite autour d’une table que par e-mail.'
+        image: {
+          label: 'Renforcer l’image',
+          titel: 'Montre ce que tu as dans le ventre.',
+          text: 'Nous regardons comment on te perçoit aujourd’hui et comment tu veux être vu. Puis nous alignons identité, site web et communication.'
         }
       }
     },
@@ -174,25 +179,25 @@ window.BERTA_SPRACHEN.fr = {
       label: 'Hôtel & tourisme',
       frage: 'Il s’agit de tes hôtes ou de ton équipe ? Dis-moi où le bât blesse.',
       antworten: {
+        abheben: {
+          label: 'Se démarquer sur le marché',
+          titel: 'Ton établissement a une histoire.',
+          text: 'Nous découvrons ce qui rend ton établissement unique et lui donnons un visage : du logo à l’univers visuel jusqu’à la carte des mets.'
+        },
         buchungen: {
           label: 'Plus de réservations directes',
-          titel: 'Tes hôtes doivent réserver chez toi.',
-          text: 'Nous présentons ton établissement de façon que les hôtes arrivent directement chez toi. Site web, images et textes y travaillent ensemble.'
+          titel: 'Les hôtes doivent réserver chez toi.',
+          text: 'Nous montrons ton établissement de façon à ce que les hôtes arrivent directement chez toi. Site web, images et textes travaillent ensemble pour cela.'
         },
-        haus: {
-          label: 'Montrer notre établissement',
-          titel: 'Ton établissement a une histoire.',
-          text: 'Nous découvrons ce qui rend ton établissement unique et lui donnons un visage : du logo à l’univers visuel, jusqu’à la carte des menus.'
+        auftritt: {
+          label: 'Une image dépassée',
+          titel: 'L’heure d’un coup de frais.',
+          text: 'Nous gardons ce que tes hôtes aiment chez toi et renouvelons le reste : du logo à l’univers visuel jusqu’au site web.'
         },
         entlastung: {
-          label: 'Un soulagement au quotidien',
+          label: 'Être déchargé du marketing',
           titel: 'En saison, tu as autre chose à faire.',
-          text: 'Nous planifions à l’avance avec toi et réalisons pendant que tu accueilles tes hôtes. Tu n’as plus qu’à valider.'
-        },
-        kontakt: {
-          label: 'Un contact fixe',
-          titel: 'Une personne qui connaît ton établissement.',
-          text: 'Tu expliques ton établissement une fois. Ensuite, ta personne de contact chez nous sait comment vous fonctionnez et ce qui vient ensuite.'
+          text: 'Nous planifions avec toi à l’avance et réalisons pendant que tu reçois tes hôtes. Tu n’as plus qu’à valider.'
         }
       }
     },
@@ -200,25 +205,25 @@ window.BERTA_SPRACHEN.fr = {
       label: 'Fédération & association',
       frage: 'Membres, comité, partenaires : chez vous, beaucoup de monde a son mot à dire. Quel est le sujet du moment ?',
       antworten: {
-        tisch: {
-          label: 'Tout le monde à la même table',
+        bekanntheit: {
+          label: 'Gagner en notoriété',
+          titel: 'Pour qu’on vous connaisse.',
+          text: 'Nous développons des campagnes qui montrent ce que vous défendez et qui passent là où se trouvent vos publics.'
+        },
+        messen: {
+          label: 'Rendre les salons plus vivants',
+          titel: 'Un stand où l’on s’arrête.',
+          text: 'Nous pensons votre présence comme une expérience : les visiteuses et visiteurs mettent la main à la pâte, essaient et repartent avec quelque chose.'
+        },
+        vereinen: {
+          label: 'Rassembler les gens',
           titel: 'Beaucoup de voix, une direction.',
-          text: 'Nous impliquons tôt les personnes concernées et animons les échanges jusqu’à obtenir une vision commune. Ensuite, tout le monde tire à la même corde.'
+          text: 'Nous impliquons les parties prenantes tôt et animons jusqu’à ce qu’une vision commune se dessine. Ensuite, tout le monde tire à la même corde.'
         },
-        mitglieder: {
-          label: 'Atteindre les membres',
-          titel: 'Pour que ça arrive jusqu’aux membres.',
-          text: 'Nous regardons ce que vos membres lisent vraiment, et où. Il en naît une communication qui ne se perd pas dans la boîte de réception.'
-        },
-        anlass: {
-          label: 'Un événement fort',
-          titel: 'Un événement dont on parle.',
-          text: 'Nous pensons votre événement comme une expérience : de l’idée à la présence sur place, jusqu’à ce qu’il en reste après.'
-        },
-        sprachen: {
-          label: 'Plusieurs langues',
-          titel: 'Une idée, plusieurs langues.',
-          text: 'Nous concevons les campagnes en plusieurs langues dès le départ, pour qu’elles sonnent juste dans chaque langue et pas seulement traduites.'
+        berufe: {
+          label: 'Faire connaître les métiers',
+          titel: 'Des métiers à toucher du doigt.',
+          text: 'Nous montrons aux jeunes et aux parents à quoi ressemble vraiment un métier : avec de vraies personnes et de vraies tâches plutôt qu’un langage de brochure.'
         }
       }
     },
@@ -231,46 +236,46 @@ window.BERTA_SPRACHEN.fr = {
           titel: 'Montrez comment c’est vraiment chez vous.',
           text: 'Les spécialistes regardent de près. Nous rendons visible la façon dont on travaille chez vous, avec de vraies personnes de l’entreprise.'
         },
-        technik: {
-          label: 'Expliquer la technique',
-          titel: 'Le compliqué peut sonner simple.',
-          text: 'Nous nous faisons expliquer votre technique jusqu’à la comprendre. Ensuite, nous la racontons du point de vue de celles et ceux qui doivent l’acheter.'
+        befaehigen: {
+          label: 'Donner les moyens aux collaborateurs',
+          titel: 'Pour que chacun sache ce que vous représentez.',
+          text: 'Nous rendons votre marque tangible pour vos collaborateurs, afin qu’ils puissent la porter eux-mêmes au quotidien.'
         },
-        teams: {
-          label: 'Coordonner les équipes',
-          titel: 'Nous nous intégrons à vos processus.',
-          text: 'Marketing, vente, direction : nous travaillons avec des interlocuteurs fixes et des validations claires, pour que chacun sache où il en est.'
+        kultur: {
+          label: 'Ancrer la culture et les valeurs',
+          titel: 'Des valeurs qui se vivent au quotidien.',
+          text: 'Nous définissons avec vous ce qui vous caractérise et le portons là où ça compte : dans les processus, les espaces et les échanges, pas seulement dans la charte.'
         },
-        wirkung: {
-          label: 'Mesurer l’impact',
-          titel: 'Qu’est-ce que ça a apporté ?',
-          text: 'Avant de commencer, nous définissons comment mesurer le succès, puis nous vous montrons les chiffres. Même ceux qui ne sont pas encore bons.'
+        image: {
+          label: 'Améliorer l’image',
+          titel: 'Comment on vous voit.',
+          text: 'Nous regardons comment vous êtes perçus aujourd’hui et alignons marque, site web et communication.'
         }
       }
     },
     gemeinde: {
-      label: 'Commune & institution',
-      frage: 'Qu’est-ce qui doit devenir plus simple pour votre population ou votre public cible ?',
+      label: 'Communes',
+      frage: 'Qu’est-ce qui doit devenir plus simple pour votre population ?',
       antworten: {
-        menschen: {
-          label: 'Atteindre les gens',
-          titel: 'Compréhensible pour tout le monde.',
-          text: 'Nous écrivons et concevons pour que tout le monde comprenne : un langage clair, des chemins clairs, sur papier et en numérique.'
+        auftritt: {
+          label: 'Renouveler l’image',
+          titel: 'Un visage pour votre commune.',
+          text: 'Nous développons une identité visuelle qui fonctionne du portail communal jusqu’aux produits du village.'
         },
-        digital: {
-          label: 'Offres numériques',
-          titel: 'Régler en ligne ce qui peut l’être.',
-          text: 'Nous construisons les offres numériques à partir des questions des gens. Ils trouvent ainsi ce qu’ils cherchent sans connaître l’organigramme.'
+        website: {
+          label: 'Clarifier le site web',
+          titel: 'Trouver au lieu de chercher.',
+          text: 'Nous construisons le site web à partir des questions des gens. Ainsi, ils trouvent ce qu’ils cherchent sans connaître l’organigramme.'
         },
-        beteiligte: {
-          label: 'Impliquer les parties prenantes',
-          titel: 'Tout le monde à bord dès le début.',
-          text: 'Autorités, administration, population : nous impliquons tôt les parties prenantes, pour que le résultat soit porté par tous.'
+        sensibilisieren: {
+          label: 'Sensibiliser la population',
+          titel: 'Pour que le message passe.',
+          text: 'Nous écrivons et concevons de façon à ce que tout le monde comprenne : langage clair, images claires, sur papier et en ligne.'
         },
-        sprachen: {
-          label: 'Plusieurs langues',
-          titel: 'Un message, plusieurs langues.',
-          text: 'Nous prévoyons la communication multilingue dès le départ, pour qu’aucune langue ne devienne une note de bas de page.'
+        social: {
+          label: 'Développer les réseaux sociaux',
+          titel: 'Proche de la population.',
+          text: 'Nous développons avec vous des canaux qui informent et montrent ce qui se passe au village. Avec un plan qui trouve sa place à côté du quotidien administratif.'
         }
       }
     },
@@ -279,24 +284,24 @@ window.BERTA_SPRACHEN.fr = {
       frage: 'Alors je pose la question autrement : qu’est-ce qui compte le plus pour toi dans une agence ?',
       antworten: {
         mitdenken: {
-          label: 'Quelqu’un qui réfléchit avec moi',
-          titel: 'Nous posons des questions.',
-          text: 'Nous voulons d’abord comprendre ce que tu veux atteindre. Parfois, la solution est alors différente de celle avec laquelle tu es venu.'
+          label: 'Une réflexion proactive',
+          titel: 'Nous nous manifestons avant que tu demandes.',
+          text: 'Nous voulons comprendre ce que tu veux atteindre et apportons des idées, même quand personne ne les a demandées.'
         },
-        preis: {
-          label: 'Un prix clair',
-          titel: 'Tu sais à l’avance ce que ça coûte.',
-          text: 'Tu reçois une offre que tu comprends avant que nous commencions. Si quelque chose change, nous en parlons d’abord.'
+        entlastung: {
+          label: 'Être soulagé au quotidien',
+          titel: 'Délègue, nous restons dessus.',
+          text: 'Nous reprenons ce qui reste en plan chez toi : planifier, concevoir, réaliser. Tu valides et gardes la tête libre pour les affaires courantes.'
         },
-        kontakt: {
-          label: 'Un contact direct',
-          titel: 'Tu parles à des personnes.',
-          text: 'Tu as une personne de contact qui connaît ton projet. Tes questions, tu les règles directement avec elle.'
+        ganzheitlich: {
+          label: 'Une communication globale',
+          titel: 'Tout d’une seule pièce.',
+          text: 'Stratégie, design, site web, campagnes : chez nous, tout est au même endroit. Ainsi, à la fin, tout s’accorde.'
         },
-        sichtbarkeit: {
-          label: 'Plus de visibilité',
-          titel: 'Être vu et reconnu.',
-          text: 'Nous regardons où se trouve ta clientèle et faisons en sorte que tu y sois reconnu.'
+        wissen: {
+          label: 'S’approprier le savoir',
+          titel: 'Un savoir qui reste chez vous.',
+          text: 'Dans notre Academy, votre équipe travaille une journée avec nos coachs sur vos propres tâches. Ce que vous y apprenez, vous le faites ensuite vous-mêmes.'
         }
       }
     }
